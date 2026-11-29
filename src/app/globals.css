@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "../../tokens.css";
 @import "./workspace.css";
-@import "./poster-people.css";
+@import "./green-editorial.css";
 @import "./marketplace.css";
 @import "./records.css";
 @import "./application.css";
@@ -96,9 +96,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-variation-settings:
-      "STYL" 0,
-      "ital" 0;
     text-wrap: pretty;
   }
   html {
@@ -107,8 +104,8 @@
   }
 
   ::selection {
-    background: var(--gui-color-1-transparent);
-    color: var(--gui-text);
+    background: var(--gui-mint);
+    color: var(--gui-ink);
   }
 
   svg {
@@ -118,19 +115,5 @@
   [data-slot="dialog-portal"],
   [data-slot="alert-dialog-portal"] {
     font-family: var(--gui-font-ui);
-    font-variation-settings:
-      "STYL" 0,
-      "ital" 0;
   }
-}
-
-@font-face {
-  font-family: "Geist Serif";
-  src: url("../../docs/design-system/agent-kit/assets/fonts/GeistSerif-Regular.woff2")
-    format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-:root {
-  --font-timeless: "Timeless Grotesk", sans-serif;
 }

@@ -1,5 +1,7 @@
 # Design-system integration status
 
+> Historical integration snapshot. The active visual direction is [Green Editorial](green-editorial/design.md). The findings below describe the earlier adaptation.
+
 This is a receiving-application snapshot as of November 2, 2026. The immutable reference remains Poster People v1.0.0 (67 files). User-requested host implementation/documentation does not imply a new source-kit release, publishing or approval of every application screen.
 
 Engineering task paths below refer to the full development repository and are deliberately not distributed in participant packages. All current component contracts and open findings are self-contained in this directory; task history and ignored screenshots are optional supporting evidence.

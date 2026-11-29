@@ -19,7 +19,7 @@ export function ApplicationOfferPreview({ job }: { job: JobWithCompany }) {
         {job.locations.join(" / ")}
       </p>
       <div className="application-pay">
-        <SalaryFact job={job} />
+        <SalaryFact job={job} layout="block" />
       </div>
       <dl className="application-offer-facts">
         <div>

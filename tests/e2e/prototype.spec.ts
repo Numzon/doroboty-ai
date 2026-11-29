@@ -289,7 +289,7 @@ test("mobile navigation, light-only appearance and keyboard person selection", a
   await page.reload();
   await expect(page.getByRole("combobox", { name: "Motyw" })).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveClass(/dark/);
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(244, 244, 240)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(241, 244, 238)");
   await page.screenshot({ path: "artifacts/settings-mobile-light.png", fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -458,45 +458,48 @@ test("legacy dark preference keeps scenario data and renders the light interface
     "Zachowaj mój profil",
   );
   await expect(page.locator("html")).not.toHaveClass(/dark/);
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(244, 244, 240)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(241, 244, 238)");
   await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
   expect(
     await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).theme, STORAGE_KEY),
   ).toBeUndefined();
 });
 
-test("Poster People offer keeps desktop conditions/actions and places them before mobile reading", async ({
+test("offer summary keeps conditions and the action before the description at every width", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await choose(page, "Anna Kowalska");
   await page.goto("/#/oferty/ai-product-manager");
-  const article = page.locator(".pp-offer-page");
-  const hero = article.locator("header");
-  await expect(hero).toContainText(
+  const article = page.locator(".ge-offer");
+  const summary = article.locator("header.ge-summary");
+  await expect(summary).toContainText(
     "Poprowadź produkt od problemu operacyjnego do mierzalnego wdrożenia AI.",
   );
-  await expect(hero.getByText("Senior", { exact: true })).toBeVisible();
-  const facts = article.getByRole("complementary");
+  await expect(summary.getByText("Senior", { exact: true })).toBeVisible();
+  const title = summary.getByRole("heading", { level: 1 });
+  const facts = summary.locator(".ge-summary-terms");
   await expect(facts.getByRole("heading", { name: "Konkrety", exact: true })).toHaveCount(1);
   await expect(facts).toContainText("Wynagrodzenie");
-  const description = article.locator("[data-job-description]");
-  const heroBox = await hero.boundingBox();
-  const descriptionBox = await description.boundingBox();
+  const description = article.locator(".ge-description");
+  const summaryBox = await summary.boundingBox();
+  const titleBox = await title.boundingBox();
   const factsBox = await facts.boundingBox();
-  expect(heroBox!.width).toBeLessThanOrEqual(1024);
-  expect(factsBox!.x).toBeGreaterThan(descriptionBox!.x + descriptionBox!.width);
-  const apply = article.getByRole("link", { name: "Aplikuj", exact: true });
-  const applyBox = await apply.boundingBox();
-  expect(applyBox!.x).toBeGreaterThan(descriptionBox!.x + descriptionBox!.width);
-  await page.screenshot({ path: "artifacts/original-job-layout-desktop.png", fullPage: true });
+  expect(summaryBox!.width).toBeLessThanOrEqual(1184);
+  expect(factsBox!.x).toBeGreaterThanOrEqual(titleBox!.x + titleBox!.width);
+  const applyBox = await facts.getByRole("link", { name: "Aplikuj", exact: true }).boundingBox();
+  expect(applyBox!.x).toBeGreaterThanOrEqual(factsBox!.x);
+  await page.screenshot({ path: "artifacts/offer-layout-desktop.png", fullPage: true });
   const nav = page.getByRole("navigation", { name: "Główna nawigacja" });
   await expect(nav.getByRole("link", { name: "Aplikacje", exact: true })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Profil", exact: true })).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect((await facts.boundingBox())!.y).toBeLessThan((await description.boundingBox())!.y);
-  await page.screenshot({ path: "artifacts/original-job-layout-mobile.png", fullPage: true });
+  const stackedTitle = (await title.boundingBox())!;
+  const stackedFacts = (await facts.boundingBox())!;
+  expect(stackedFacts.y).toBeGreaterThanOrEqual(stackedTitle.y + stackedTitle.height);
+  expect(stackedFacts.y).toBeLessThan((await description.boundingBox())!.y);
+  await page.screenshot({ path: "artifacts/offer-layout-mobile.png", fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await nav.getByRole("link", { name: "Dla firm", exact: true }).click();
   await expect(
@@ -528,7 +531,7 @@ test("restored company and public navigation keep their structure across screen 
   }
   await page.goto("/#/oferty");
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dobra robota.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Praca z AI");
   await expect(page.getByRole("textbox", { name: "Szukaj ofert", exact: true })).toBeVisible();
   await expect(page.locator("[data-job-page-summary]")).toHaveText("Oferty 1–6 z 6");
   await page.screenshot({ path: "artifacts/original-list-layout-desktop.png", fullPage: true });
@@ -570,40 +573,38 @@ test("desktop reset synchronizes search, category and facets with the URL", asyn
   await page.getByRole("button", { name: "Wyczyść", exact: true }).first().click();
   await expect(input).toHaveValue("");
   await expect(page.getByRole("checkbox", { name: "Zdalnie", exact: true })).not.toBeChecked();
-  await expect(page.getByRole("button", { name: /Wszystkie oferty/ })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Wszystkie", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
 });
 
-test("canonical marketplace typography and search geometry match Poster People breakpoints", async ({
+test("listing and offer type roles follow Green Editorial at desktop and phone widths", async ({
   page,
 }) => {
   for (const [width, title, card] of [
-    [1280, "72px", "28px"],
-    [1100, "58px", "26px"],
-    [850, "52px", "28px"],
-    [390, "43px", "26px"],
+    [1440, "74.88px", "22px"],
+    [1280, "66.56px", "19.84px"],
+    [390, "39.2px", "19px"],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/#/oferty");
-    await expect(page.locator(".pp-intro-copy h1")).toHaveCSS("font-size", title);
-    await expect(page.locator(".pp-job-title").first()).toHaveCSS("font-size", card);
+    await expect(page.locator(".ge-hero-intro h1")).toHaveCSS("font-size", title);
+    await expect(page.locator(".ge-job-title").first()).toHaveCSS("font-size", card);
     await expect(page.getByRole("textbox", { name: "Szukaj ofert", exact: true })).toBeVisible();
+    await expect(page.locator(".ge-pay").first()).toHaveCSS("font-size", "16px");
     if (width === 1280) {
-      expect((await page.locator(".pp-search-form").boundingBox())!.width).toBe(1200);
-      await expect(page.locator(".pp-salary-tag").first()).toHaveCSS("font-size", "15px");
+      expect((await page.locator(".ge-hero .ge-wrap").boundingBox())!.width).toBe(1184);
     }
   }
   for (const [width, title, salary] of [
-    [1280, "64px", "24px"],
-    [850, "46px", "20px"],
-    [390, "47px", "25px"],
+    [1440, "60px", "30px"],
+    [390, "30px", "21.6px"],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/#/oferty/ai-product-manager");
-    await expect(page.locator(".pp-offer-hero h1")).toHaveCSS("font-size", title);
-    await expect(page.locator(".pp-offer-pay .pp-salary-tag")).toHaveCSS("font-size", salary);
+    await expect(page.locator(".ge-summary h1")).toHaveCSS("font-size", title);
+    await expect(page.locator(".ge-summary-terms .ge-pay-amount")).toHaveCSS("font-size", salary);
   }
 });
 
@@ -621,7 +622,7 @@ test("offer section links survive copied URLs and restore section focus through 
   await expect(page).toHaveURL(/#\/oferty\/ai-product-manager#employer$/);
   const copied = await context.newPage();
   await copied.goto(destination);
-  await expect(copied.locator(".pp-offer-hero h1")).toHaveText("AI Product Manager");
+  await expect(copied.locator(".ge-summary h1")).toHaveText("AI Product Manager");
   await expect(copied.locator("#employer")).toBeFocused();
   expect((await copied.locator("#employer").boundingBox())!.y).toBeLessThan(50);
   await copied.close();
@@ -648,39 +649,30 @@ for (const width of [1280, 390])
     await expect(page.getByRole("textbox", { name: "Szukaj ofert", exact: true })).toHaveValue("");
   });
 
-test("homepage surfaces and marketplace action type roles match the shared reference", async ({
+test("homepage cards and marketplace actions follow Green Editorial control roles", async ({
   page,
 }) => {
   await page.goto("/#/");
-  const cards = page.locator("main article.prototype-panel");
+  const cards = page.locator("main article.ge-category-card");
   await expect(cards).toHaveCount(3);
   for (const card of await cards.all()) {
-    await expect(card).toHaveCSS("border-radius", "24px");
-    await expect(card).toHaveCSS("box-shadow", /rgb\(24, 24, 24\).*1px inset/);
+    await expect(card).toHaveCSS("border-radius", "8px");
+    await expect(card).toHaveCSS("border-top-color", "rgb(209, 216, 207)");
+    await expect(card).toHaveCSS("box-shadow", "none");
   }
-  for (const [width, searchSize, offerSize, payLine] of [
-    [1280, "14px", "14px", "34.8px"],
-    [1100, "14px", "13px", "31.9px"],
-    [850, "12px", "12px", "29px"],
-    [700, "12px", "14px", "36.25px"],
-    [600, "12px", "14px", "33.75px"],
-    [390, "12px", "14px", "33.75px"],
-  ] as const) {
+  for (const width of [1280, 850, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/#/oferty");
     const search = page.getByRole("button", { name: "Szukaj", exact: true });
-    await expect(search).toHaveCSS("font-size", searchSize);
-    await expect(search).toHaveCSS("font-weight", "600");
-    await expect(search).toHaveCSS("letter-spacing", "normal");
-    await expect(search).toHaveCSS("line-height", `${parseInt(searchSize) * 1.5}px`);
+    await expect(search).toHaveCSS("font-weight", "650");
     await expect(search).toHaveCSS("border-top-width", "1px");
-    await expect(search).toHaveCSS("box-shadow", "none");
+    await expect(search).toHaveCSS("border-radius", "8px");
+    await expect(search).toHaveCSS("background-color", "rgb(23, 33, 27)");
+    await expect(search).toHaveCSS("color", "rgb(255, 255, 255)");
     await page.goto("/#/oferty/ai-product-manager");
-    const action = page.locator(".pp-offer-actions a").first();
-    await expect(action).toHaveCSS("font-size", offerSize);
-    await expect(action).toHaveCSS("font-weight", "600");
-    await expect(action).toHaveCSS("line-height", `${parseInt(offerSize) * 1.5}px`);
-    await expect(page.locator(".pp-offer-pay .pp-salary-tag")).toHaveCSS("line-height", payLine);
+    const action = page.locator(".ge-summary-actions a").first();
+    await expect(action).toHaveCSS("font-weight", "650");
+    await expect(action).toHaveCSS("background-color", "rgb(23, 33, 27)");
   }
 });
 
@@ -800,7 +792,7 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     await choose(page, "Anna Kowalska");
     await page.goto("/#/oferty/ai-product-manager");
-    const gap = await page.locator(".pp-offer-actions").evaluate((element) => {
+    const gap = await page.locator(".ge-summary-actions").evaluate((element) => {
       const [apply, save] = element.querySelectorAll("a, button");
       return save.getBoundingClientRect().top - apply.getBoundingClientRect().bottom;
     });

@@ -1,30 +1,27 @@
 import type { Job } from "./types";
-import { contractLabels } from "./presentation";
 
-/** Amount and agreement basis are distinct facts, shared by cards and offer conditions. */
-export function SalaryFact({ job }: { job: Job }) {
+/** Amount and calculation basis stay together; shared by cards, offer summary and application. */
+export function SalaryFact({ job, layout = "inline" }: { job: Job; layout?: "inline" | "block" }) {
   const amount = [job.salaryMin, job.salaryMax]
     .filter((x): x is number => x !== undefined)
     .map((x) => new Intl.NumberFormat("pl-PL").format(x))
     .join("–");
+  if (!amount)
+    return (
+      <p className="ge-pay ge-pay-missing" data-layout={layout}>
+        Wynagrodzenie niepodane
+      </p>
+    );
+  const basis = `${
+    job.salaryKind === "net" ? "netto" + (job.contract === "b2b" ? " + VAT" : "") : "brutto"
+  } / ${job.salaryPeriod === "year" ? "rok" : "mies."}`;
   return (
-    <div>
-      {amount ? (
-        <>
-          <span className="pp-salary-tag">
-            {amount} {job.salaryCurrency === "EUR" ? "EUR" : "zł"}
-          </span>
-          <p className="pp-salary-description">
-            {contractLabels[job.contract]} ·{" "}
-            {job.salaryKind === "net"
-              ? "netto" + (job.contract === "b2b" ? " + VAT" : "")
-              : "brutto"}{" "}
-            / {job.salaryPeriod === "year" ? "rok" : "mies."}
-          </p>
-        </>
-      ) : (
-        <span className="pp-salary-missing">Nie podano wynagrodzenia</span>
-      )}
-    </div>
+    <p className="ge-pay" data-layout={layout}>
+      {layout === "block" && <span className="ge-pay-label">Wynagrodzenie</span>}
+      <span className="ge-pay-amount">
+        {amount} {job.salaryCurrency === "EUR" ? "EUR" : "zł"}
+      </span>{" "}
+      <small>{basis}</small>
+    </p>
   );
 }

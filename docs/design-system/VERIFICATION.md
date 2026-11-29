@@ -1,5 +1,7 @@
 # Poster People — application acceptance checklist
 
+> Historical Poster People acceptance and audit checklist. For current UI work use the [Green Editorial verification guidance](green-editorial/design.md#verify-a-ui-change) and the repository gate.
+
 Use with [implementation rules](IMPLEMENTATION.md) and the [project guide](README.md). This checklist incorporates the implementation audits A01–A08/R01–R04 and the later process/application/interaction work. Read the [host catalog](HOST-COMPONENTS.md), [record APIs](RECORDS.md) and [status/open findings](STATUS.md) for current owners. It defines checks to execute; it does not claim any future screen has passed them.
 
 ## Evidence required before completion

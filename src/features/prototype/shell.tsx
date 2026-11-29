@@ -14,11 +14,10 @@ import {
   Settings,
   LayoutDashboard,
 } from "lucide-react";
-import { BrandMark } from "@/features/public/brand-mark";
+import { Wordmark } from "@/features/public/wordmark";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { currentPerson } from "./model";
 import { usePrototype } from "./store";
-import { cn } from "@/lib/utils";
 const navigation = [
   { to: "/oferty", label: "Oferty" },
   { to: "/metodologia", label: "Metodologia" },
@@ -125,9 +124,8 @@ export function Shell() {
       {workspace ? (
         <div className="app-frame">
           <div className="mobile-header">
-            <Link to="/" className="brand">
-              <BrandMark />
-              DoRoboty.ai
+            <Link to="/" className="brand" aria-label="DoRoboty.ai — strona główna">
+              <Wordmark />
             </Link>
             <Button
               aria-label={menuAt === pathname ? "Zamknij menu" : "Otwórz menu"}
@@ -146,9 +144,8 @@ export function Shell() {
               if (e.key === "Escape") setMenuAt(null);
             }}
           >
-            <Link className="brand" to="/">
-              <BrandMark />
-              DoRoboty.ai
+            <Link className="brand" to="/" aria-label="DoRoboty.ai — strona główna">
+              <Wordmark />
             </Link>
             <div className="workspace-label">
               <span className="workspace-avatar">{person.name[0]}</span>
@@ -204,77 +201,47 @@ export function Shell() {
         </div>
       ) : (
         <>
-          <header className="bg-background/95 shadow-[var(--gui-divider-bottom-shadow)] backdrop-blur supports-[backdrop-filter]:bg-background/80">
-            <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-5 lg:px-8">
-              <Link
-                className="flex items-center gap-2.5 text-base font-semibold tracking-[var(--gui-tracking-s)]"
-                to="/"
-                aria-label="DoRoboty.ai — strona główna"
-              >
-                <BrandMark />
-                <span>DoRoboty.ai</span>
+          <header className="ge-site-header">
+            <div className="ge-wrap">
+              <Link to="/" aria-label="DoRoboty.ai — strona główna">
+                <Wordmark />
               </Link>
-              <nav aria-label="Główna nawigacja" className="flex items-center gap-2 sm:gap-5">
+              <nav aria-label="Główna nawigacja" className="ge-site-nav">
                 {navigation.map((item) => (
-                  <Link
-                    key={item.to}
-                    className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:inline"
-                    to={item.to}
-                  >
+                  <Link key={item.to} className="ge-site-link hidden md:inline" to={item.to}>
                     {item.label}
                   </Link>
                 ))}
                 {person ? (
-                  <div className="flex items-center gap-[var(--gui-space-xs)] sm:gap-[var(--gui-space-m)]">
+                  <>
                     {person.role === "candidate" && (
                       <>
-                        <Link
-                          className="hidden text-sm font-medium text-muted-foreground md:inline"
-                          to="/app/aplikacje"
-                        >
+                        <Link className="ge-site-link hidden md:inline" to="/app/aplikacje">
                           Aplikacje
                         </Link>
-                        <Link
-                          className="hidden text-sm font-medium text-muted-foreground md:inline"
-                          to="/app/profil"
-                        >
+                        <Link className="ge-site-link hidden md:inline" to="/app/profil">
                           Profil
                         </Link>
                       </>
                     )}
-                    <Link
-                      to="/app"
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "lg" }),
-                        "text-sm font-medium max-sm:min-h-10 max-sm:px-[var(--gui-space-xs)] max-sm:text-sm",
-                      )}
-                    >
+                    <Link to="/app" className="ge-site-button">
                       Moje konto
                     </Link>
-                    <Link
-                      className={cn(
-                        buttonVariants({ variant: "ghost", size: "icon" }),
-                        "hidden md:inline-flex",
-                      )}
-                      to="/auth/sign-in"
-                      aria-label="Zmień osobę"
-                      title="Zmień osobę"
-                    >
-                      <LogOut aria-hidden="true" />
-                    </Link>
-                  </div>
-                ) : (
-                  <>
-                    <Link
-                      to="/auth/sign-in?audience=candidate"
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "lg" }),
-                        "text-sm font-medium max-sm:min-h-10 max-sm:px-[var(--gui-space-xs)] max-sm:text-sm",
-                      )}
-                    >
-                      Wybierz osobę
-                    </Link>
+                    <span className="hidden md:inline-flex">
+                      <Link
+                        className="ge-site-button"
+                        to="/auth/sign-in"
+                        aria-label="Zmień osobę"
+                        title="Zmień osobę"
+                      >
+                        <LogOut className="size-4" aria-hidden="true" />
+                      </Link>
+                    </span>
                   </>
+                ) : (
+                  <Link to="/auth/sign-in?audience=candidate" className="ge-site-button">
+                    Wybierz osobę
+                  </Link>
                 )}
               </nav>
             </div>
@@ -282,31 +249,32 @@ export function Shell() {
           <main id="main" ref={main} tabIndex={-1} className="outline-none">
             {content}
           </main>
-          <footer className="bg-muted/40 text-foreground shadow-[var(--gui-divider-top-shadow)]">
-            <div className="mx-auto grid max-w-[1360px] gap-10 px-5 py-12 sm:grid-cols-2 lg:px-8">
+          <footer className="ge-site-footer">
+            <div className="ge-wrap">
               <div>
-                <p className="text-base font-semibold">DoRoboty.ai</p>
-                <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                <Wordmark />
+                <p className="ge-site-footer-copy">
                   Praca dla ludzi, którzy potrafią z AI zbudować coś wartościowego — nie tylko
                   wpisać je do CV.
                 </p>
               </div>
-              <nav
-                aria-label="Stopka"
-                className="flex flex-wrap content-start gap-x-6 gap-y-3 text-sm text-muted-foreground sm:justify-end"
-              >
-                <Link to="/oferty">Oferty</Link>
-                <Link to="/metodologia">Metodologia</Link>
-                <Link to="/polityka-prywatnosci">Prywatność</Link>
-                <Link className="inline-flex items-center gap-1" to="/auth/sign-in">
+              <nav aria-label="Stopka">
+                <Link className="ge-site-link" to="/oferty">
+                  Oferty
+                </Link>
+                <Link className="ge-site-link" to="/metodologia">
+                  Metodologia
+                </Link>
+                <Link className="ge-site-link" to="/polityka-prywatnosci">
+                  Prywatność
+                </Link>
+                <Link className="ge-site-link inline-flex items-center gap-1" to="/auth/sign-in">
                   Strefa case <ArrowUpRight className="size-4" />
                 </Link>
               </nav>
-            </div>
-            <div className="px-5 py-4 text-xs text-muted-foreground shadow-[var(--gui-divider-top-shadow)] lg:px-8">
-              <div className="mx-auto max-w-[1360px]">
+              <p className="ge-site-meta">
                 © {new Date().getFullYear()} DoRoboty.ai — od Superhero.tech
-              </div>
+              </p>
             </div>
           </footer>
         </>

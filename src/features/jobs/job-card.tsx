@@ -1,64 +1,54 @@
 import { Link } from "react-router";
-import { ArrowUpRight, Bookmark, MapPin, Monitor } from "lucide-react";
+import { ArrowRight, Bookmark } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePrototype } from "@/features/prototype/store";
 import type { JobWithCompany } from "./types";
-import { categoryLabels, functionLabels, remoteLabels, seniorityLabels } from "./presentation";
-import { CompanyLogo } from "./company-logo";
+import { categoryLabels, contractLabels, remoteLabels } from "./presentation";
 import { SalaryFact } from "./salary-fact";
+
+/** One white card per offer. The title is the single link; the arrow disc is decorative. */
 export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }) {
   const { run } = usePrototype();
   return (
-    <article className="pp-job-card">
-      <CompanyLogo company={job.company} />
-      <div className="pp-job-main">
-        <div className="pp-job-topline">
-          <Link className="pp-job-company" to={`/firmy/${job.company.slug}`}>
-            {job.company.name}
+    <article className="ge-job-card">
+      <div className="ge-job-info">
+        <h3 className="ge-job-title">
+          <Link className="ge-job-link" to={`/oferty/${job.slug}`}>
+            {job.title}
           </Link>
-          <span className="pp-separator">/</span>
-          <span className="pp-job-category">{categoryLabels[job.category]}</span>
-        </div>
-        <h3 className="pp-job-title">
-          <Link to={`/oferty/${job.slug}`}>{job.title}</Link>
         </h3>
-        <div className="pp-job-facts">
-          <span>
-            <MapPin className="pp-icon" />
-            {job.locations.join(" / ")}
-          </span>
-          <span>
-            <Monitor className="pp-icon" />
-            {remoteLabels[job.remoteStatus]}
-          </span>
-          <span>{seniorityLabels[job.seniority]}</span>
-        </div>
-        <div className="pp-job-tags">
-          <span>{functionLabels[job.function]}</span>
+        <div className="ge-job-badges">
+          <Badge variant="employer">{job.company.name}</Badge>
+          <Badge variant="category">{categoryLabels[job.category]}</Badge>
         </div>
       </div>
-      <div className="pp-job-side">
-        <div className="pp-job-side-top">
-          <span className="pp-job-age">
-            {new Intl.DateTimeFormat("pl-PL").format(new Date(job.publishedAt))}
-          </span>
-          {saved !== undefined && (
-            <Button
-              className="pp-save-button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Zapisz ofertę: ${job.title}`}
-              aria-pressed={saved}
-              onClick={() => run({ type: "toggle_saved", jobId: job.id })}
-            >
-              <Bookmark className="pp-icon" />
-            </Button>
-          )}
-        </div>
+      <div className="ge-job-terms">
         <SalaryFact job={job} />
-        <Link className="pp-detail-button" to={`/oferty/${job.slug}`}>
-          Zobacz rolę <ArrowUpRight className="pp-icon" />
-        </Link>
+        <p className="ge-job-conditions">
+          {[
+            job.locations.join(" / "),
+            remoteLabels[job.remoteStatus],
+            contractLabels[job.contract],
+          ].join(" · ")}
+        </p>
+      </div>
+      <div className="ge-job-actions">
+        {saved !== undefined && (
+          <Button
+            className="ge-job-save"
+            variant="outline"
+            size="icon-sm"
+            aria-label={`Zapisz ofertę: ${job.title}`}
+            aria-pressed={saved}
+            onClick={() => run({ type: "toggle_saved", jobId: job.id })}
+          >
+            <Bookmark aria-hidden="true" />
+          </Button>
+        )}
+        <span className="ge-job-arrow" aria-hidden="true">
+          <ArrowRight size={20} />
+        </span>
       </div>
     </article>
   );

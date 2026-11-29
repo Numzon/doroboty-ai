@@ -1,303 +1,755 @@
-@import "./marketplace-components.css";
-@import "./marketplace-listing.css";
-@import "./marketplace-offer.css";
+/* Green Editorial listing, offer and company screens. Reference: docs/design-system/green-editorial. */
 
-/* React/Base UI integration; retain reference geometry without importing its reset/controllers. */
-.pp-container {
-  width: min(1280px, calc(100% - 80px));
-  margin-inline: auto;
+/* Sage ground behind white cards. */
+.ge-results,
+.ge-offer,
+.ge-sage {
+  background: var(--gui-sage);
 }
-.pp-intro-copy h1,
-.pp-job-title,
-.pp-offer-hero h1,
-.pp-results-title h2 {
-  font-family: var(--pp-font-heading);
-  font-weight: 400;
+.ge-results > .ge-wrap {
+  padding-block: 27px 64px;
 }
-.pp-search-field {
-  width: auto;
+
+/* Compensation: amount and basis stay together; missing pay uses the same slot. */
+.ge-pay {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
 }
-.pp-search-field .sr-only {
-  position: absolute;
-  left: auto;
+.ge-pay small {
+  display: inline-block;
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
-.pp-search-submit {
-  border: 1px solid var(--pp-ink);
-  border-radius: 18px;
-  background: var(--pp-action);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: normal;
-  box-shadow: none;
+.ge-pay-missing {
+  font-weight: 650;
 }
-.pp-filter-position {
+.ge-pay-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ge-pay[data-layout="block"] .ge-pay-amount {
+  display: block;
+  margin-top: 3px;
+  font-size: clamp(1.35rem, 2.15vw, 1.875rem);
+  letter-spacing: -0.035em;
+}
+.ge-pay[data-layout="block"] small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.875rem;
+}
+
+/* Hero search. */
+.ge-search {
+  container-type: inline-size;
+}
+.ge-search label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ge-search-line {
+  display: flex;
+  gap: 8px;
+}
+.ge-search-line > input {
+  flex: 1;
+}
+.ge-search-line > .ge-search-location {
+  width: 200px;
+  flex: none;
+}
+.ge-search-line > button {
+  flex: none;
+}
+@container (max-width: 480px) {
+  .ge-search-line {
+    flex-wrap: wrap;
+  }
+  .ge-search-line > input {
+    flex-basis: 100%;
+  }
+  .ge-search-line > .ge-search-location {
+    flex: 1;
+    width: auto;
+  }
+}
+
+/* Category filter strip. */
+.ge-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ge-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 1px solid var(--gui-control-border);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
+  color: var(--gui-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ge-filter:hover {
+  background: var(--gui-paper);
+}
+.ge-filter[aria-pressed="true"] {
+  border-color: var(--gui-ink);
+  background: var(--gui-mint);
+}
+.ge-filter .ge-check {
+  display: none;
+  width: 16px;
+  height: 16px;
+}
+.ge-filter[aria-pressed="true"] .ge-check {
+  display: inline;
+}
+.ge-category-help {
+  min-height: 1.5em;
+  margin-top: 10px;
+  color: var(--gui-secondary);
+  font-size: 0.875rem;
+}
+@media (max-width: 480px) {
+  .ge-filter {
+    padding-inline: 10px;
+  }
+}
+
+/* Results board: optional facet panel beside the list. */
+.ge-board {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 24px;
+  align-items: start;
+}
+.ge-filter-position {
   min-width: 0;
 }
-.pp-sort-label {
-  font-size: 12px;
-  color: var(--pp-muted);
+.ge-results-column {
+  min-width: 0;
+  outline: none;
 }
-.pp-view-link {
-  font-size: 12px;
-  padding: 8px;
-  border-radius: 10px;
+.ge-results-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding-bottom: 14px;
 }
-.pp-view-link[aria-current="page"] {
-  background: var(--pp-ink);
-  color: white;
+.ge-results-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
 }
-.pp-filter-button {
-  border: 1px solid var(--pp-ink);
-  border-radius: 18px;
-  background: white;
+.ge-results-title h2 {
+  font-size: 1.625rem;
+  letter-spacing: -0.038em;
+  line-height: 1.2;
 }
-.pp-filter-dialog[data-slot="dialog-content"] {
+.ge-count {
+  color: var(--gui-secondary);
+  font-size: 0.875rem;
+}
+.ge-results-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+.ge-sort-label {
+  margin-right: 4px;
+  color: var(--gui-secondary);
+}
+.ge-view-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--gui-control-border);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
+  font-weight: 650;
+  text-decoration: none;
+}
+.ge-view-link:hover {
+  background: var(--gui-paper);
+}
+.ge-view-link[aria-current="page"] {
+  border-color: var(--gui-ink);
+  background: var(--gui-mint);
+}
+.ge-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--gui-control-border);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ge-chip svg {
+  width: 14px;
+  height: 14px;
+}
+.ge-text-button {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--gui-forest);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ge-empty {
+  padding: 24px 20px;
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
+}
+.ge-empty p {
+  margin-block: 6px 16px;
+}
+.ge-empty h3 {
+  font-size: 1.25rem;
+}
+.ge-filter-button {
+  display: none;
+}
+@media (max-width: 850px) {
+  .ge-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .ge-filter-position {
+    margin-bottom: 14px;
+  }
+  .ge-filter-position:empty {
+    display: none;
+  }
+  .ge-filter-button {
+    display: inline-flex;
+    min-height: 44px;
+    gap: 8px;
+  }
+}
+
+/* Facet panel. */
+.ge-filter-panel {
+  overflow: hidden;
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
+}
+.ge-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 12px 12px 20px;
+  border-bottom: 1px solid var(--gui-divider);
+}
+.ge-filter-heading h2 {
+  font-size: 1.125rem;
+  letter-spacing: -0.025em;
+}
+.ge-filter-group {
+  min-width: 0;
+  margin: 0;
+  padding: 18px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--gui-divider);
+}
+.ge-filter-group:last-child {
+  border-bottom: 0;
+}
+.ge-filter-group legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ge-filter-group label {
+  display: flex;
+  clear: both;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.ge-filter-group input[type="checkbox"] {
+  position: relative;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--gui-control-border);
+  border-radius: 5px;
+  background: var(--gui-white);
+}
+.ge-filter-group input[type="checkbox"]:checked {
+  border-color: var(--gui-ink);
+  background: var(--gui-ink);
+}
+.ge-filter-group input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--gui-white);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.ge-filter-dialog[data-slot="dialog-content"] {
   inset: 0;
   transform: none;
   translate: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   width: 100%;
   max-width: none;
   height: 100dvh;
   max-height: 100dvh;
-  display: flex;
-  flex-direction: column;
   padding: 0;
-  gap: 0;
   border: 0;
+  border-radius: 0;
   overflow: hidden;
-  background: white;
-}
-.pp-filter-dialog .pp-dialog-heading {
-  flex-shrink: 0;
-}
-.pp-filter-dialog .pp-filter-scroll {
-  overflow-y: auto;
-  flex: 1;
-  min-height: 0;
-}
-.pp-filter-help {
-  padding: 12px 24px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--pp-muted);
-}
-.pp-filter-dialog-footer {
-  flex-shrink: 0;
-}
-.pp-filter-dialog-footer > button {
-  width: 100%;
-}
-.pp-job-card > [data-company-logo] {
-  margin: 25px 0 0 22px;
-  width: 43px;
-  height: 43px;
-  border: 1px solid var(--pp-ink);
-  border-radius: 18px;
-  background: var(--pp-paper);
-  font-size: 17px;
-}
-.pp-job-title {
-  margin: 0;
-}
-.pp-save-button {
-  box-shadow: none;
-  border: 0;
-}
-.pp-offer-identity > [data-company-logo] {
-  width: 60px;
-  height: 60px;
-  border: 1px solid var(--pp-ink);
-  border-radius: 18px;
-  background: var(--pp-fact);
-}
-.pp-offer-identity .pp-icon {
-  width: 15px;
-  height: 15px;
-}
-.pp-offer-eyebrow {
-  color: var(--pp-muted);
-  font-size: 12px;
-  margin-bottom: 12px;
-}
-.pp-offer-pay .pp-salary-description {
-  font-size: 12px;
-  margin-top: 10px;
-}
-.pp-offer-pay .pp-salary-tag {
-  font-size: 24px;
-  line-height: 1.45;
-  padding: 8px 13px;
-}
-.pp-offer-actions > a,
-.pp-offer-actions > button {
-  width: 100%;
-  min-height: 50px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: normal;
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  align-items: center;
-}
-.pp-offer-section [data-job-description] h3 {
-  font-size: 27px;
-  font-family: var(--pp-font-heading);
-  font-weight: 400;
-  letter-spacing: -0.6px;
-  line-height: 1.2;
-  margin: 28px 0 15px;
-  padding: 0;
-}
-.pp-offer-section-nav a:first-child:after {
-  display: none;
-}
-.pp-offer-hero-bottom > span {
-  max-width: none;
-}
-.pp-offer-employer [data-company-logo] {
-  width: 55px;
-  height: 55px;
-  border: 1px solid var(--pp-ink);
-  border-radius: 16px;
-}
-.pp-employer-copy a {
-  margin-top: 20px;
-}
-.pp-offer-related-heading > a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-@media (max-width: 1100px) {
-  .pp-offer-actions > a,
-  .pp-offer-actions > button {
-    font-size: 13px;
-  }
-  .pp-container {
-    width: calc(100% - 48px);
-  }
-  .pp-job-card > [data-company-logo] {
-    margin-left: 16px;
-    width: 38px;
-    height: 38px;
-  }
-  .pp-offer-pay .pp-salary-tag {
-    font-size: 22px;
-  }
-}
-@media (max-width: 850px) {
-  .pp-search-submit,
-  .pp-offer-actions > a,
-  .pp-offer-actions > button {
-    font-size: 12px;
-  }
-  .pp-job-card > [data-company-logo] {
-    margin-left: 22px;
-    width: 40px;
-    height: 40px;
-  }
-  .pp-board-layout {
-    position: relative;
-    display: block;
-  }
-  .pp-filter-position {
-    position: absolute;
-    top: 85px;
-    left: 0;
-  }
-  .pp-results-heading {
-    margin-bottom: 76px;
-  }
-  .pp-offer-pay .pp-salary-tag {
-    font-size: 20px;
-  }
-  .pp-offer-section [data-job-description] h3 {
-    font-size: 26px;
-  }
-}
-@media (max-width: 700px) {
-  .pp-offer-actions > a,
-  .pp-offer-actions > button {
-    font-size: 14px;
-  }
-  .pp-offer-pay .pp-salary-tag {
-    font-size: 25px;
-    line-height: 1.45;
-  }
-  .pp-offer-identity > [data-company-logo] {
-    width: 47px;
-    height: 47px;
-  }
-  .pp-offer-section [data-job-description] h3 {
-    font-size: 26px;
-    margin: 26px 0 16px;
-  }
-}
-@media (max-width: 600px) {
-  .pp-offer-pay .pp-salary-tag {
-    line-height: 1.35;
-  }
-  .pp-container {
-    width: calc(100% - 36px);
-  }
-  .pp-job-card > [data-company-logo] {
-    margin: 19px 0 0 14px;
-    width: 35px;
-    height: 35px;
-    font-size: 14px;
-  }
-  .pp-search-submit {
-    min-height: 42px;
-    height: 42px;
-    font-size: 12px;
-    padding: 8px 12px;
-    gap: 6px;
-  }
-  .pp-filter-position {
-    top: 77px;
-  }
-  .pp-results-controls {
-    justify-content: flex-end;
-  }
-  .pp-sort-label {
-    margin-right: auto;
-  }
-  .pp-offer-related .pp-job-card > [data-company-logo] {
-    margin-left: 14px;
-  }
-}
-.pp-page-button[aria-current="page"] {
-  background: var(--pp-ink);
-  color: white;
-}
-@media (max-width: 360px) {
-  header a[aria-label="DoRoboty.ai — strona główna"] {
-    font-size: 20px;
-    letter-spacing: -1px;
-  }
-}
-.pp-container,
-.pp-filter-dialog {
-  font-family: var(--pp-font);
-  font-size: 16px;
-  line-height: 1.5;
-  letter-spacing: normal;
-}
-.pp-filter-dialog[data-slot="dialog-content"] {
+  background: var(--gui-sage);
   animation: none;
   --tw-translate-x: 0;
   --tw-translate-y: 0;
 }
-@media (max-width: 600px) {
-  .pp-results-heading {
-    margin-bottom: 24px;
+.ge-dialog-heading {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gui-divider);
+  background: var(--gui-white);
+}
+.ge-dialog-heading h2 {
+  font-size: 1.25rem;
+}
+.ge-filter-help {
+  padding: 12px 20px;
+  color: var(--gui-secondary);
+  font-size: 0.875rem;
+}
+.ge-filter-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 20px 20px;
+}
+.ge-filter-dialog .ge-filter-heading {
+  display: none;
+}
+.ge-filter-dialog-footer {
+  flex-shrink: 0;
+  padding: 14px 20px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--gui-divider);
+  background: var(--gui-white);
+}
+.ge-filter-dialog-footer > button {
+  width: 100%;
+}
+
+/* Listing card: white, flat, one title link stretched across it. */
+.ge-job-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+.ge-job-card {
+  --arrow-size: 40px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.95fr) var(--arrow-size);
+  gap: 12px 24px;
+  align-items: start;
+  padding: 17px 20px;
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
+}
+.ge-job-card:hover,
+.ge-job-card:focus-within {
+  border-color: var(--gui-focus);
+}
+.ge-job-title {
+  font-size: clamp(1.1875rem, 1.55vw, 1.375rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ge-job-link {
+  text-decoration: none;
+}
+.ge-job-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ge-job-link:hover,
+.ge-job-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ge-job-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  margin-top: 8px;
+}
+.ge-job-conditions {
+  margin: 5px 0 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.ge-job-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  width: var(--arrow-size);
+}
+.ge-job-save {
+  position: relative;
+  z-index: 1;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  min-height: 0;
+  border-radius: 50%;
+}
+.ge-job-save[aria-pressed="true"] svg {
+  fill: var(--gui-mint);
+}
+.ge-job-arrow {
+  display: grid;
+  place-items: center;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  border-radius: 50%;
+  background: var(--gui-sage);
+  color: var(--gui-focus);
+  pointer-events: none;
+}
+.ge-job-card:hover .ge-job-arrow,
+.ge-job-card:focus-within .ge-job-arrow {
+  background: var(--gui-mint);
+}
+@container (max-width: 640px) {
+  .ge-job-card {
+    grid-template-columns: minmax(0, 1fr) var(--arrow-size);
+    gap: 10px;
+    padding: 14px;
+  }
+  .ge-job-info {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ge-job-terms {
+    grid-column: 1;
+    grid-row: 2;
+    padding-top: 10px;
+    border-top: 1px solid var(--gui-divider);
+  }
+  .ge-job-actions {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .ge-job-title {
+    font-size: 1.1875rem;
   }
 }
 
-/* Host actions are React links/buttons rather than the reference .button siblings. */
-.pp-offer-actions > :is(a, button) + :is(a, button) {
-  margin-top: 10px;
+/* Pagination. */
+.ge-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+.ge-page-summary {
+  margin-right: auto;
+  color: var(--gui-secondary);
+  font-size: 0.875rem;
+}
+.ge-page-button[aria-current="page"] {
+  background: var(--gui-ink);
+  color: var(--gui-white);
+}
+@media (max-width: 600px) {
+  .ge-page-summary {
+    flex-basis: 100%;
+  }
+}
+
+/* Offer detail: back link, one mint summary, then separate white cards. */
+.ge-offer {
+  min-height: 70vh;
+}
+.ge-offer > .ge-wrap {
+  padding-block: 16px 64px;
+}
+.ge-summary {
+  --summary-padding: clamp(20px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--summary-padding);
+  margin-top: 8px;
+  padding: var(--summary-padding);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-mint);
+}
+.ge-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.ge-summary-meta [data-slot="badge"] {
+  border-color: var(--gui-summary-rule);
+}
+.ge-summary-meta [data-slot="badge"]:first-child {
+  background: var(--gui-paper);
+}
+.ge-summary h1 {
+  font-size: clamp(1.875rem, 4.45vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  overflow-wrap: anywhere;
+}
+.ge-summary-lead {
+  max-width: 52ch;
+  margin-top: 16px;
+  font-size: 1.0625rem;
+}
+.ge-summary-terms {
+  min-width: 0;
+  padding-inline-start: var(--summary-padding);
+  border-inline-start: 1px solid var(--gui-summary-rule);
+}
+.ge-offer-facts {
+  margin-block: 16px;
+}
+.ge-offer-facts > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 7px;
+  border-top: 1px solid var(--gui-summary-rule);
+}
+.ge-offer-facts dt {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ge-offer-facts dd {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.ge-summary-actions {
+  display: grid;
+  gap: 10px;
+}
+.ge-summary-actions > :is(a, button) {
+  width: 100%;
+}
+.ge-summary-actions > p {
+  font-size: 0.875rem;
+}
+.ge-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 16px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ge-section-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--gui-forest);
+  text-underline-offset: 3px;
+}
+.ge-section-nav a:hover {
+  text-decoration: underline;
+}
+.ge-description {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.ge-description-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+  gap: 8px 28px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
+  scroll-margin-top: 16px;
+}
+.ge-description-card:focus {
+  outline: none;
+}
+.ge-description-card:focus-visible {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 4px;
+}
+.ge-description-card h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+.ge-description-body > * + * {
+  margin-top: 12px;
+}
+.ge-description-body p,
+.ge-description-body ul,
+.ge-description-body ol {
+  max-width: 62ch;
+}
+.ge-description-body ul,
+.ge-description-body ol {
+  padding-inline-start: 20px;
+}
+.ge-description-body ul {
+  list-style: disc;
+}
+.ge-description-body ol {
+  list-style: decimal;
+}
+.ge-description-body li + li {
+  margin-top: 4px;
+}
+.ge-description-body li::marker {
+  color: var(--gui-focus);
+}
+.ge-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gui-forest);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+.ge-text-link:hover {
+  text-decoration: underline;
+}
+.ge-related {
+  margin-top: 40px;
+}
+.ge-related-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-bottom: 14px;
+}
+@media (max-width: 760px) {
+  .ge-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ge-summary-terms {
+    padding-block-start: 14px;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--gui-summary-rule);
+  }
+  .ge-description-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Company page and home sections. */
+.ge-company-logo {
+  margin-bottom: 14px;
+}
+.ge-company-facts > div + div {
+  margin-top: 14px;
+}
+.ge-company-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ge-company-facts dd {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+}
+.ge-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ge-category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
+}
+.ge-category-card p {
+  color: var(--gui-secondary);
+  font-size: 0.875rem;
+}
+.ge-category-card .ge-text-link {
+  margin-top: auto;
+}
+@media (max-width: 760px) {
+  .ge-category-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

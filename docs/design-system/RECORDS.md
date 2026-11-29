@@ -1,5 +1,7 @@
 # Record sheets and process timelines — host components
 
+> Record and CV implementation reference. Use the existing data and behavior contracts with the [Green Editorial visual direction](green-editorial/design.md).
+
 These components implement the shared employer and candidate process-view composition. See the [host catalog](HOST-COMPONENTS.md) for return links, application preview, hover and motion, and [status](STATUS.md) for unresolved findings. They extend the React host using Poster People typography, paper/white/ink/pink, existing controls and the r24 outlined reading surface. They are not a new release of the immutable v1 reference.
 
 ## RecordSheet
