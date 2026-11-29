@@ -1,5 +1,7 @@
 # Poster People — host implementation rules
 
+> Historical Poster People integration rules. Use the [Green Editorial guide](green-editorial/design.md) for current visual decisions. This document records the previous adaptation.
+
 Read with the [project guide](README.md), [host catalog](HOST-COMPONENTS.md), [current status](STATUS.md), immutable [component API](agent-kit/components/API.md) and [human reference](agent-kit/reference/components.md). These are project integration rules, not a replacement v1 kit or a new reference release. Use the [acceptance checklist](VERIFICATION.md) before claiming completion.
 
 ## Start from anatomy, then adapt

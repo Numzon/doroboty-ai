@@ -292,7 +292,7 @@ export function ApplyPage() {
     }
   }
   return (
-    <section className="pp-container application-page">
+    <section className="ge-wrap application-page">
       <BackLink to={`/oferty/${job.slug}`}>Wróć do oferty</BackLink>
       <header className="application-header">
         <h1>Aplikuj na ofertę</h1>

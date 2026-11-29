@@ -10,10 +10,10 @@ export function JobFiltersForm({
   onReset: () => void;
 }) {
   return (
-    <div className="pp-filter-panel">
-      <div className="pp-filter-heading">
+    <div className="ge-filter-panel">
+      <div className="ge-filter-heading">
         <h2>Po Twojemu</h2>
-        <button className="pp-text-button" onClick={onReset}>
+        <button className="ge-text-button" onClick={onReset}>
           Wyczyść
         </button>
       </div>
@@ -25,7 +25,7 @@ export function JobFiltersForm({
           ["function", "Funkcja", functionLabels],
         ] as const
       ).map(([key, label, options]) => (
-        <fieldset className="pp-filter-group" key={key}>
+        <fieldset className="ge-filter-group" key={key}>
           <legend>{label}</legend>
           {Object.entries(options).map(([value, text]) => (
             <label key={value}>

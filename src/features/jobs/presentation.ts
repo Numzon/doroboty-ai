@@ -61,3 +61,12 @@ export function formatSalary(job: Job) {
   const kind = job.salaryKind === "net" ? "netto" : "brutto";
   return `${range} ${job.salaryCurrency ?? "PLN"} ${kind} / ${period}`;
 }
+
+/** Polish plural forms for the results count: 1 oferta, 2 oferty, 5 ofert. */
+export function offerCountLabel(count: number) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (count === 1) return "1 oferta";
+  if (last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return `${count} oferty`;
+  return `${count} ofert`;
+}

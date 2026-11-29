@@ -1,18 +1,15 @@
-/* Application composition: existing source facts and controls inside shared reading surfaces. */
+/* Application composition: existing source facts and controls inside white reading cards. */
 .application-page {
-  padding-block: 28px 64px;
+  padding-block: 16px 64px;
 }
 .application-header {
-  margin: 30px 0 34px;
+  margin: 20px 0 28px;
 }
 .application-header h1 {
-  font-size: 64px;
-  line-height: 1.04;
-  letter-spacing: -2px;
+  font-size: clamp(1.875rem, 4.2vw, 3rem);
 }
 .application-header p {
   color: var(--gui-text-muted);
-  font-size: 15px;
   line-height: 1.7;
   margin-top: 14px;
 }
@@ -34,36 +31,36 @@
 }
 .application-eyebrow {
   color: var(--gui-text-muted);
-  font-size: 12px;
+  font-size: 0.875rem;
+  font-weight: 650;
   line-height: 1.5;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 .application-company {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .application-company [data-company-logo] {
   width: 44px;
   height: 44px;
-  border: 1px solid var(--gui-edge);
-  border-radius: 10px;
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-s);
 }
 .application-offer h2 {
-  font-size: 28px;
-  line-height: 1.12;
-  letter-spacing: -0.7px;
+  font-size: 1.625rem;
+  line-height: 1.15;
   margin-bottom: 14px;
 }
 .application-location {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -74,21 +71,13 @@
 .application-pay {
   margin-top: 22px;
 }
-.application-pay .pp-salary-tag {
-  font-size: 20px;
-  line-height: 1.4;
-}
-.application-pay .pp-salary-description {
-  font-size: 12px;
-  margin-top: 8px;
-}
 .application-offer-facts {
   display: grid;
   gap: 14px;
   padding-block: 22px;
   margin-top: 22px;
-  border-block: 1px solid var(--pp-line);
-  font-size: 13px;
+  border-block: 1px solid var(--gui-divider);
+  font-size: 0.875rem;
 }
 .application-offer-facts > div {
   display: flex;
@@ -103,8 +92,8 @@
   overflow-wrap: anywhere;
 }
 .application-offer-summary {
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: 0.9375rem;
+  line-height: 1.7;
   margin-top: 20px;
   overflow-wrap: anywhere;
 }
@@ -116,8 +105,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--gui-forest);
   padding: 12px 0;
   list-style: none;
   cursor: pointer;
@@ -126,11 +116,8 @@
   display: none;
 }
 .application-description summary:hover {
-  background: var(--gui-color-1-transparent);
-}
-.application-description summary:focus-visible {
-  outline: 2px solid var(--gui-focus);
-  outline-offset: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .application-description summary svg {
   flex-shrink: 0;
@@ -140,13 +127,11 @@
 }
 .application-description [data-job-description] {
   padding-top: 14px;
-  font-size: 14px;
-  line-height: 1.75;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 .application-description [data-job-description] h3 {
-  font-size: 24px;
-  font-weight: 400;
+  font-size: 1.125rem;
 }
 .application-form {
   display: grid;
@@ -159,7 +144,7 @@
 }
 .application-form-intro p,
 .application-help {
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--gui-text-muted);
 }
@@ -167,40 +152,38 @@
   overflow-wrap: anywhere;
 }
 .application-form-section {
-  border-top: 1px solid var(--pp-line);
+  border-top: 1px solid var(--gui-divider);
   padding-block: 24px;
 }
 .application-form-section h3 {
-  font-size: 26px;
   margin-bottom: 8px;
 }
 .application-form-section > .cv-attachment {
   margin-top: 18px;
 }
 .application-answer .field > span {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .application-answer textarea {
   min-height: 180px;
   margin-top: 6px;
-  font-size: 15px;
   line-height: 1.7;
 }
 .application-answer #application-answer-help {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 .application-consent {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.7;
   cursor: pointer;
 }
 .application-consent [role="checkbox"] {
-  margin-top: 3px;
+  margin-top: 1px;
   flex-shrink: 0;
 }
 .application-submit {
@@ -214,31 +197,16 @@
   gap: 12px;
 }
 .application-actions [data-slot="button"] {
-  font-size: 14px;
-  line-height: 1.5;
-  letter-spacing: normal;
   max-width: 100%;
   white-space: normal;
 }
 .application-save-status {
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .cv-text {
   margin-top: 14px;
   overflow-wrap: anywhere;
-}
-@media (max-width: 1100px) {
-  .application-header h1 {
-    font-size: 54px;
-  }
-  .application-layout {
-    gap: 24px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  }
-  .application-pay .pp-salary-tag {
-    font-size: 18px;
-  }
 }
 @media (max-width: 850px) {
   .application-layout {
@@ -247,30 +215,16 @@
   .application-offer {
     position: static;
   }
-  .application-header h1 {
-    font-size: 47px;
-  }
 }
 @media (max-width: 600px) {
   .application-page {
-    padding-block: 18px 40px;
+    padding-block: 8px 40px;
   }
   .application-header {
-    margin-block: 24px 28px;
-  }
-  .application-header h1 {
-    font-size: 43px;
-    line-height: 1.06;
-    letter-spacing: -1.5px;
-  }
-  .application-header p {
-    font-size: 13px;
+    margin-block: 16px 24px;
   }
   .application-offer h2 {
-    font-size: 26px;
-  }
-  .application-pay .pp-salary-tag {
-    font-size: 20px;
+    font-size: 1.375rem;
   }
   .application-form-intro {
     padding-bottom: 20px;
@@ -278,17 +232,8 @@
   .application-form-section {
     padding-block: 20px;
   }
-  .application-submit {
-    padding-bottom: 0;
-  }
   .application-actions {
     flex-direction: column;
-  }
-}
-
-@media (max-width: 700px) {
-  .application-page {
-    padding-top: 18px;
   }
 }
 
@@ -296,6 +241,7 @@
   min-width: 161px;
 }
 .application-actions .application-send:disabled {
-  background: var(--gui-color-1);
-  color: var(--gui-text);
+  border-color: var(--gui-ink);
+  background: var(--gui-mint);
+  color: var(--gui-ink);
 }

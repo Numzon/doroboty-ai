@@ -1,15 +1,15 @@
-/* Host reading-sheet and timeline recipes; the v1 reference kit stays immutable. */
+/* Reading-sheet and timeline recipes on white Green Editorial cards. */
 .record-sheet {
   min-width: 0;
   padding: 24px 28px;
-  border: 1px solid var(--gui-text);
-  border-radius: 24px;
-  background: white;
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-white);
 }
 .record-tabs {
   display: flex;
   gap: 16px;
-  border-bottom: 1px solid #d8d5d1;
+  border-bottom: 1px solid var(--gui-divider);
   margin-bottom: 22px;
 }
 .record-tabs .record-tab {
@@ -17,9 +17,8 @@
   min-height: 46px;
   padding: 8px 14px 14px;
   border-radius: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
-  letter-spacing: normal;
   color: var(--gui-text-muted);
 }
 .record-tab[data-active] {
@@ -31,17 +30,15 @@
   bottom: -1px;
   left: 0;
   height: 3px;
-  background: var(--gui-text);
+  background: var(--gui-ink);
   content: "";
 }
 .record-reading {
   padding: 30px 0;
 }
 .record-sheet h2 {
-  font-size: 34px;
-  line-height: 1.15;
-  letter-spacing: -0.8px;
   margin-bottom: 18px;
+  font-size: 1.625rem;
 }
 .record-reading h3 {
   margin-bottom: 18px;
@@ -52,12 +49,12 @@
   overflow-wrap: anywhere;
 }
 .record-reading p {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.75;
 }
 .record-section {
   padding: 24px 0;
-  border-top: 1px solid #d8d5d1;
+  border-top: 1px solid var(--gui-divider);
 }
 .record-section :is(h2, h3) {
   margin-bottom: 8px;
@@ -68,11 +65,11 @@
 }
 .record-footer {
   padding-top: 20px;
-  border-top: 1px solid #d8d5d1;
+  border-top: 1px solid var(--gui-divider);
 }
 .record-caption {
   color: var(--gui-text-muted);
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .record-actions {
@@ -84,9 +81,6 @@
 .record-actions [data-slot="button"] {
   max-width: 100%;
   white-space: normal;
-  font-size: 14px;
-  line-height: 1.5;
-  letter-spacing: normal;
 }
 .cv-file-row {
   display: flex;
@@ -105,19 +99,22 @@
 .cv-file-description strong {
   display: block;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .cv-file-description span {
   display: block;
   margin-top: 3px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--gui-text-muted);
 }
 .cv-file-row > .flex {
   gap: 6px;
 }
 .cv-file-row a {
-  font-size: 12px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--gui-link);
+  text-underline-offset: 3px;
 }
 .process-timeline {
   margin: 0;
@@ -135,9 +132,9 @@
   left: 0;
   width: 9px;
   height: 9px;
-  border: 1px solid var(--gui-text);
+  border: 1px solid var(--gui-ink);
   border-radius: 50%;
-  background: var(--gui-text);
+  background: var(--gui-mint);
   content: "";
 }
 .process-timeline li::after {
@@ -146,7 +143,7 @@
   bottom: -7px;
   left: 4px;
   width: 1px;
-  background: #d8d5d1;
+  background: var(--gui-divider);
   content: "";
 }
 .process-timeline li:last-child::after {
@@ -154,17 +151,17 @@
 }
 .process-timeline strong {
   display: block;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 .process-timeline time {
   display: block;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--gui-text-muted);
 }
 .process-timeline-content {
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.6;
   margin-top: 10px;
 }
@@ -178,13 +175,11 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 13px;
-  margin-bottom: 24px;
+  font-size: 0.875rem;
+  margin-bottom: 16px;
 }
 .recruiting-header h1 {
-  font-size: 64px;
-  line-height: 1.04;
-  letter-spacing: -2px;
+  font-size: clamp(1.875rem, 4.2vw, 3rem);
   overflow-wrap: anywhere;
 }
 .record-meta {
@@ -193,7 +188,7 @@
   align-items: center;
   gap: 12px 18px;
   margin-top: 16px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .record-meta > span {
@@ -201,13 +196,16 @@
   overflow-wrap: anywhere;
 }
 .record-meta > span:last-child {
-  font-size: 12px;
   color: var(--gui-text-muted);
 }
 .record-stage {
-  padding: 3px 12px;
-  border-radius: 18px;
-  background: #ffe0f7;
+  padding: 3px 8px;
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-xs);
+  background: var(--gui-mint-soft);
+  color: var(--gui-forest);
+  font-weight: 700;
+  line-height: 1.3;
 }
 .record-stage:focus {
   outline: 2px solid var(--gui-focus);
@@ -219,7 +217,7 @@
   grid-template-areas: "margin sheet";
   align-items: start;
   gap: 32px;
-  margin-top: 40px;
+  margin-top: 32px;
 }
 .recruiting-layout > .record-sheet {
   grid-area: sheet;
@@ -231,16 +229,14 @@
   padding-top: 12px;
 }
 .recruiting-margin h2 {
-  font-size: 28px;
-  line-height: 1.15;
-  letter-spacing: -0.6px;
-  margin-bottom: 26px;
+  font-size: 1.25rem;
+  margin-bottom: 20px;
 }
 .record-summary {
   margin-top: 22px;
 }
 .record-summary > p:last-child {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.65;
   white-space: pre-wrap;
 }
@@ -251,12 +247,6 @@
   }
   .record-sheet {
     padding: 20px;
-  }
-  .recruiting-header h1 {
-    font-size: 54px;
-  }
-  .record-sheet h2 {
-    font-size: 30px;
   }
 }
 @media (max-width: 950px) {
@@ -275,18 +265,8 @@
   }
 }
 @media (max-width: 600px) {
-  .record-breadcrumb {
-    margin-bottom: 20px;
-    font-size: 12px;
-  }
-  .recruiting-header h1 {
-    font-size: 47px;
-    line-height: 1.06;
-    letter-spacing: -1.5px;
-  }
   .record-meta {
     gap: 10px;
-    font-size: 13px;
   }
   .record-meta > span:first-child,
   .record-meta > span:last-child {
@@ -298,15 +278,11 @@
   .record-sheet {
     padding: 16px;
   }
-  .record-sheet h2 {
-    font-size: 28px;
-  }
   .record-reading {
     padding: 24px 0;
   }
   .record-reading p {
-    font-size: 14px;
-    line-height: 1.75;
+    font-size: 0.9375rem;
   }
   .record-actions {
     flex-direction: column;
@@ -333,7 +309,7 @@
   width: 100%;
   height: clamp(420px, 72vh, 800px);
   margin-top: 22px;
-  border: 1px solid var(--gui-edge);
-  border-radius: 10px;
-  background: var(--gui-canvas);
+  border: 1px solid var(--gui-divider);
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-sage);
 }

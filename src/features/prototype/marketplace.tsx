@@ -1,18 +1,18 @@
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Users, MapPin, BriefcaseBusiness, Bookmark } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bookmark, Check, MapPin, Users, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Search, ArrowRight, Monitor, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { BackLink } from "@/components/back-link";
 import { ResponsivePanel } from "@/components/responsive-panel";
 import { SalaryFact } from "@/features/jobs/salary-fact";
-import { functionLabels } from "@/features/jobs/presentation";
-import peopleArt from "../../../docs/design-system/agent-kit/assets/people.png";
+import heroArt from "@/assets/hero-people.webp";
 import { CompanyLogo } from "@/features/jobs/company-logo";
 import { JobCard } from "@/features/jobs/job-card";
 import { JobFiltersForm } from "@/features/jobs/job-filters";
 import { JobPagination } from "@/features/jobs/job-pagination";
-import { JobDescription } from "@/features/jobs/job-description";
+import { JobDescriptionSections } from "@/features/jobs/job-description";
 import { filterJobs, parseJobFilters } from "@/features/jobs/filters";
 import { paginateJobs, jobListingHref } from "@/features/jobs/pagination";
 import {
@@ -20,12 +20,26 @@ import {
   remoteLabels,
   seniorityLabels,
   contractLabels,
+  offerCountLabel,
 } from "@/features/jobs/presentation";
 import type { JobWithCompany } from "@/features/jobs/types";
 import { usePrototype } from "./store";
 import { currentPerson, publishedJobs } from "./model";
 import { NotFound } from "./shell";
 import { cn } from "@/lib/utils";
+
+const categoryFilters = [
+  ["", "Wszystkie"],
+  ["build", "Build"],
+  ["apply", "Apply"],
+  ["lead", "Lead"],
+] as const;
+const categoryHelp: Record<string, string> = {
+  "": "Build tworzy rozwiązania AI i integracje. Apply wykorzystuje AI do usprawniania pracy i procesów. Lead wyznacza priorytety i koordynuje inicjatywy AI.",
+  build: "Build: tworzysz rozwiązania AI, narzędzia i integracje.",
+  apply: "Apply: używasz AI, aby usprawniać pracę i procesy.",
+  lead: "Lead: wyznaczasz priorytety i koordynujesz inicjatywy AI.",
+};
 
 function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -43,8 +57,8 @@ function LocalMap({ jobs }: { jobs: JobWithCompany[] }) {
         <svg viewBox="0 0 600 520" aria-hidden="true">
           <path
             d="M140 45 220 65 320 40 375 60 440 50 505 150 480 240 520 335 440 420 355 435 310 480 230 435 150 445 90 350 70 260 95 160Z"
-            fill="var(--gui-surface-muted)"
-            stroke="var(--gui-edge)"
+            fill="var(--gui-sage)"
+            stroke="var(--gui-control-border)"
             strokeWidth="2"
           />
         </svg>
@@ -149,54 +163,38 @@ export function JobsPage() {
     setParams(next);
   }
   const locations = [...new Set(all.flatMap((x) => x.locations))];
+  const activeFilters = Object.entries(filters).filter(([k, v]) => k !== "page" && v);
+  const category = filters.category ?? "";
   return (
     <>
-      <section className="pp-intro-section">
-        <div className="pp-container">
-          <div className="pp-intro-grid">
-            <div className="pp-intro-copy">
-              <h1>
-                Dobra robota.
-                <br />
-                <span>Z AI w środku.</span>
-              </h1>
-              <p>
-                Dla ludzi, którzy tworzą, wdrażają i rozwijają AI.
-                <br />
-                Znajdź rolę, w której zrobisz coś dobrego.
-              </p>
-            </div>
-            <img
-              className="pp-people-art"
-              src={peopleArt}
-              alt="Dwie osoby pracujące razem z laptopem"
-            />
+      <section className="ge-hero" aria-labelledby="listing-title">
+        <div className="ge-wrap ge-hero-grid">
+          <div className="ge-hero-intro">
+            <h1 id="listing-title">Praca z AI</h1>
+            <p>
+              Buduj rozwiązania, usprawniaj procesy lub prowadź inicjatywy AI. Znajdź rolę dla
+              siebie.
+            </p>
           </div>
           <form
             key={`${filters.query ?? ""}:${filters.location ?? ""}`}
-            className="pp-search-form"
+            role="search"
+            className="ge-hero-action ge-search"
             onSubmit={search}
           >
-            <label className="pp-search-field">
-              <span>
-                <Search className="pp-icon" />
-              </span>
-              <span className="sr-only">Szukaj ofert</span>
-              <input
+            <label htmlFor="job-query">Szukaj ofert</label>
+            <div className="ge-search-line">
+              <Input
+                id="job-query"
                 name="query"
-                aria-label="Szukaj ofert"
                 maxLength={100}
                 defaultValue={filters.query ?? ""}
-                placeholder="Stanowisko, firma lub słowo kluczowe"
+                placeholder="np. Python, Kraków"
               />
-            </label>
-            <label className="pp-location-field">
-              <span>
-                <MapPin className="pp-icon" />
-              </span>
               <select
                 name="location"
                 aria-label="Lokalizacja"
+                className="native-select ge-search-location"
                 defaultValue={filters.location ?? ""}
               >
                 <option value="">Cała Polska</option>
@@ -206,120 +204,117 @@ export function JobsPage() {
                   ),
                 )}
               </select>
-            </label>
-            <Button type="submit" className="pp-search-submit">
-              Szukaj <ArrowRight className="pp-icon" />
-            </Button>
+              <Button type="submit">Szukaj</Button>
+            </div>
           </form>
-          <div className="pp-category-tabs" aria-label="Kategorie ofert">
-            {(
-              [
-                ["", "Wszystkie oferty", ""],
-                ["build", "Build", "Twórz AI"],
-                ["apply", "Apply", "Wdrażaj AI"],
-                ["lead", "Lead", "Wyznaczaj kierunek"],
-              ] as const
-            ).map(([key, label, description]) => (
+          <figure className="ge-hero-art" aria-hidden="true">
+            <img src={heroArt} alt="" />
+          </figure>
+        </div>
+      </section>
+      <section className="ge-results">
+        <div className="ge-wrap">
+          <div role="group" aria-label="Kategorie ofert" className="ge-filters">
+            {categoryFilters.map(([key, label]) => (
               <button
                 key={key}
-                className={cn("pp-category-tab", (filters.category ?? "") === key && "pp-selected")}
-                aria-pressed={(filters.category ?? "") === key}
+                type="button"
+                className="ge-filter"
+                aria-pressed={category === key}
                 onClick={() => change("category", key)}
               >
-                <span>
-                  <b>{label}</b>
-                  <small>{description}</small>
-                </span>
-                <span className="pp-category-count">
-                  {filterJobs(all, { ...filters, category: key || undefined }).length}
-                </span>
+                <Check className="ge-check" aria-hidden="true" />
+                {label}
               </button>
             ))}
           </div>
-        </div>
-      </section>
-      <section className="pp-container pp-board-layout">
-        <div className="pp-filter-position">
-          <ResponsivePanel
-            title="Filtry"
-            description="Wyniki zmieniają się od razu. W każdej grupie wybierz jeden warunek."
-            resultCount={jobs.length}
-          >
-            <JobFiltersForm filters={filters} onChange={change} onReset={reset} />
-          </ResponsivePanel>
-        </div>
-        <div className="pp-results-column">
-          <div className="pp-results-heading">
-            <div className="pp-results-title">
-              <h2 ref={resultsHeading} tabIndex={-1}>
-                Oferty pracy
-              </h2>
-              <span role="status">{jobs.length}</span>
+          <p className="ge-category-help">{categoryHelp[category]}</p>
+          <div className="ge-board">
+            <div className="ge-filter-position">
+              <ResponsivePanel
+                title="Filtry"
+                description="Wyniki zmieniają się od razu. W każdej grupie wybierz jeden warunek."
+                resultCount={jobs.length}
+              >
+                <JobFiltersForm filters={filters} onChange={change} onReset={reset} />
+              </ResponsivePanel>
             </div>
-            <div className="pp-results-controls">
-              <span className="pp-sort-label">Najnowsze</span>
-              <Link
-                className="pp-view-link"
-                aria-current={view === "list" ? "page" : undefined}
-                to={jobListingHref(filters)}
-              >
-                Lista
-              </Link>
-              <Link
-                className="pp-view-link"
-                aria-current={view === "map" ? "page" : undefined}
-                to={jobListingHref(filters, 1, "map")}
-              >
-                Mapa
-              </Link>
+            <div className="ge-results-column">
+              <div className="ge-results-heading">
+                <div className="ge-results-title">
+                  <h2 ref={resultsHeading} tabIndex={-1}>
+                    Oferty pracy
+                  </h2>
+                  <span role="status" className="ge-count">
+                    {offerCountLabel(jobs.length)}
+                  </span>
+                </div>
+                <div className="ge-results-controls">
+                  <span className="ge-sort-label">Najnowsze</span>
+                  <Link
+                    className="ge-view-link"
+                    aria-current={view === "list" ? "page" : undefined}
+                    to={jobListingHref(filters)}
+                  >
+                    Lista
+                  </Link>
+                  <Link
+                    className="ge-view-link"
+                    aria-current={view === "map" ? "page" : undefined}
+                    to={jobListingHref(filters, 1, "map")}
+                  >
+                    Mapa
+                  </Link>
+                </div>
+              </div>
+              {activeFilters.length > 0 && (
+                <div className="ge-active-filters">
+                  {activeFilters.map(([key, value]) => (
+                    <button
+                      className="ge-chip"
+                      key={key}
+                      aria-label={`Usuń filtr: ${value}`}
+                      ref={(element) => {
+                        if (element) chipButtons.current.set(key, element);
+                        else chipButtons.current.delete(key);
+                      }}
+                      onClick={() => removeFilter(key)}
+                    >
+                      {String(value)} <X aria-hidden="true" />
+                    </button>
+                  ))}
+                  <button className="ge-text-button" onClick={reset}>
+                    Wyczyść
+                  </button>
+                </div>
+              )}
+              {jobs.length ? (
+                view === "map" ? (
+                  <LocalMap jobs={jobs} />
+                ) : (
+                  <>
+                    <div className="ge-job-list">
+                      {pagination.items.map((job) => (
+                        <JobCard key={job.id} job={job} saved={savedIds?.has(job.id)} />
+                      ))}
+                    </div>
+                    <JobPagination pagination={pagination} filters={filters} />
+                  </>
+                )
+              ) : (
+                <div className="ge-empty">
+                  <h3>Brak pasujących ofert</h3>
+                  <p>
+                    Zmień frazę, kategorię lub filtry albo wyczyść je, aby zobaczyć wszystkie
+                    oferty.
+                  </p>
+                  <Button variant="outline" onClick={reset}>
+                    Wyczyść filtry
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
-          {Object.entries(filters).some(([k, v]) => k !== "page" && v) && (
-            <div className="pp-active-filters">
-              {Object.entries(filters)
-                .filter(([k, v]) => k !== "page" && v)
-                .map(([key, value]) => (
-                  <button
-                    className="pp-filter-chip"
-                    key={key}
-                    aria-label={`Usuń filtr: ${value}`}
-                    ref={(element) => {
-                      if (element) chipButtons.current.set(key, element);
-                      else chipButtons.current.delete(key);
-                    }}
-                    onClick={() => removeFilter(key)}
-                  >
-                    {String(value)} <X className="pp-icon" />
-                  </button>
-                ))}
-              <button className="pp-text-button" onClick={reset}>
-                Wyczyść
-              </button>
-            </div>
-          )}
-          {jobs.length ? (
-            view === "map" ? (
-              <LocalMap jobs={jobs} />
-            ) : (
-              <>
-                <div className="pp-job-list">
-                  {pagination.items.map((job) => (
-                    <JobCard key={job.id} job={job} saved={savedIds?.has(job.id)} />
-                  ))}
-                </div>
-                <JobPagination pagination={pagination} filters={filters} />
-              </>
-            )
-          ) : (
-            <div className="pp-empty-state">
-              <span className="pp-empty-mark">
-                <Search className="pp-icon" />
-              </span>
-              <h3>Brak ofert dla tych filtrów</h3>
-              <p>Wyczyść część kryteriów i spróbuj ponownie.</p>
-              <Button onClick={reset}>Pokaż wszystkie oferty</Button>
-            </div>
-          )}
         </div>
       </section>
     </>
@@ -354,60 +349,28 @@ export function JobPage() {
     .sort((a, b) => Number(b.category === job.category) - Number(a.category === job.category))
     .slice(0, 3);
   return (
-    <article className="pp-offer-page pp-container pp-offer-main">
-      <nav className="pp-offer-breadcrumb" aria-label="Powrót do ofert">
-        <BackLink to="/oferty">Wróć do ofert</BackLink>
-        <span>{job.company.name}</span>
-      </nav>
-      <div className="pp-offer-grid">
-        <header className="pp-offer-hero">
-          <div className="pp-offer-identity">
-            <CompanyLogo company={job.company} />
-            <div>
-              <Link className="pp-offer-company-link" to={`/firmy/${job.company.slug}`}>
-                {job.company.name}
-                <ArrowUpRight className="pp-icon" />
-              </Link>
-              <p className="pp-offer-date">
-                Opublikowano {new Intl.DateTimeFormat("pl-PL").format(new Date(job.publishedAt))}
-              </p>
+    <article className="ge-offer">
+      <div className="ge-wrap">
+        <nav aria-label="Powrót do ofert">
+          <BackLink to="/oferty">Wróć do ofert</BackLink>
+        </nav>
+        <header className="ge-summary">
+          <div>
+            <div className="ge-summary-meta">
+              <Badge variant="employer">{job.company.name}</Badge>
+              <Badge variant="category">{categoryLabels[job.category]}</Badge>
             </div>
-            <span className="pp-offer-category">{categoryLabels[job.category]}</span>
+            <h1>{job.title}</h1>
+            <p className="ge-summary-lead">{job.summary}</p>
           </div>
-          <h1>{job.title}</h1>
-          <div className="pp-offer-key-facts">
-            <span>
-              <MapPin className="pp-icon" />
-              {job.locations.join(" / ")}
-            </span>
-            <span>
-              <Monitor className="pp-icon" />
-              {remoteLabels[job.remoteStatus]}
-            </span>
-            <span>
-              <BriefcaseBusiness className="pp-icon" />
-              {seniorityLabels[job.seniority]}
-            </span>
-          </div>
-          <div className="pp-offer-skill-row">
-            <span>{functionLabels[job.function]}</span>
-          </div>
-          <div className="pp-offer-hero-bottom">
-            <span>{job.summary}</span>
-          </div>
-        </header>
-        <aside className="pp-offer-sidebar">
-          <div className="pp-offer-action-card">
-            <div className="pp-offer-pay">
-              <p className="pp-offer-eyebrow">Wynagrodzenie</p>
-              <SalaryFact job={job} />
-            </div>
+          <div className="ge-summary-terms">
+            <SalaryFact job={job} layout="block" />
             <h2 className="sr-only">Konkrety</h2>
-            <dl className="pp-offer-terms">
+            <dl className="ge-offer-facts">
               {[
-                ["Forma współpracy", contractLabels[job.contract]],
-                ["Tryb pracy", remoteLabels[job.remoteStatus]],
                 ["Lokalizacja", job.locations.join(" / ")],
+                ["Tryb pracy", remoteLabels[job.remoteStatus]],
+                ["Forma współpracy", contractLabels[job.contract]],
                 ["Doświadczenie", seniorityLabels[job.seniority]],
               ].map(([key, value]) => (
                 <div key={key}>
@@ -416,7 +379,7 @@ export function JobPage() {
                 </div>
               ))}
             </dl>
-            <div className="pp-offer-actions">
+            <div className="ge-summary-actions">
               {person?.role === "candidate" ? (
                 <>
                   <Link
@@ -424,7 +387,6 @@ export function JobPage() {
                     to={submitted ? `/app/aplikacje/${submitted.id}` : `/aplikuj/${job.slug}`}
                   >
                     {submitted ? "Zobacz swoją aplikację" : "Aplikuj"}
-                    <ArrowRight />
                   </Link>
                   <Button
                     variant="outline"
@@ -449,56 +411,50 @@ export function JobPage() {
               <p>Prototyp: aplikacja zostaje w tym przeglądarkowym scenariuszu.</p>
             </div>
           </div>
-        </aside>
-        <div className="pp-offer-description">
-          <nav className="pp-offer-section-nav" aria-label="Sekcje oferty">
-            <Link to={{ pathname: `/oferty/${job.slug}`, hash: "#role" }}>O roli</Link>
-            <Link to={{ pathname: `/oferty/${job.slug}`, hash: "#employer" }}>O firmie</Link>
-          </nav>
-          <div className="pp-offer-reading">
-            <section id="role" tabIndex={-1} className="pp-offer-section">
-              <h2>O roli</h2>
-              <JobDescription description={job.description} />
-            </section>
-          </div>
-        </div>
-        <section className="pp-offer-employer" id="employer" tabIndex={-1}>
-          <div className="pp-employer-top">
-            <CompanyLogo company={job.company} />
-            <div>
-              <p className="pp-offer-eyebrow">Poznaj firmę</p>
-              <h2>{job.company.name}</h2>
-            </div>
-          </div>
-          <div className="pp-employer-copy">
-            <div>
+        </header>
+        <nav className="ge-section-nav" aria-label="Sekcje oferty">
+          <Link to={{ pathname: `/oferty/${job.slug}`, hash: "#role" }}>O roli</Link>
+          <Link to={{ pathname: `/oferty/${job.slug}`, hash: "#employer" }}>O firmie</Link>
+        </nav>
+        <div className="ge-description">
+          <JobDescriptionSections description={job.description} />
+          <section
+            id="employer"
+            tabIndex={-1}
+            aria-labelledby="employer-heading"
+            className="ge-description-card"
+          >
+            <h2 id="employer-heading">O firmie</h2>
+            <div className="ge-description-body">
+              <p>
+                <strong>{job.company.name}</strong>
+              </p>
               <p>{job.company.description}</p>
               <Link
                 className={buttonVariants({ variant: "outline", size: "sm" })}
                 to={`/firmy/${job.company.slug}`}
               >
-                Oferty tej firmy <ArrowRight />
+                Oferty tej firmy <ArrowRight aria-hidden="true" />
               </Link>
             </div>
-            <img src={peopleArt} alt="" />
-          </div>
-        </section>
+          </section>
+        </div>
+        {related.length > 0 && (
+          <section className="ge-related" aria-labelledby="related-heading">
+            <div className="ge-related-heading">
+              <h2 id="related-heading">Może też Cię zainteresować</h2>
+              <Link className="ge-text-link" to="/oferty">
+                Wszystkie oferty <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="ge-job-list">
+              {related.map((x) => (
+                <JobCard key={x.id} job={x} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
-      {related.length > 0 && (
-        <section className="pp-offer-related">
-          <div className="pp-offer-related-heading">
-            <h2>Może też Cię zainteresować</h2>
-            <Link to="/oferty">
-              Wszystkie oferty <ArrowRight className="pp-icon" />
-            </Link>
-          </div>
-          <div className="pp-job-list">
-            {related.map((x) => (
-              <JobCard key={x.id} job={x} />
-            ))}
-          </div>
-        </section>
-      )}
     </article>
   );
 }
@@ -510,57 +466,64 @@ export function CompanyPage() {
   if (!company) return <NotFound />;
   const jobs = publishedJobs(state).filter((x) => x.companyId === company.id);
   return (
-    <article className="mx-auto max-w-[1360px] px-5 py-14 lg:px-8 lg:py-20">
-      <div className="grid gap-8 pb-12 shadow-[var(--gui-divider-bottom-shadow)] lg:grid-cols-[1fr_320px]">
-        <div>
-          <CompanyLogo company={company} size="large" />
-          <h1 className="mt-3 text-4xl font-semibold tracking-[var(--gui-tracking-s)] sm:text-5xl">
-            {company.name}
-          </h1>
-          <p className="mt-5 max-w-3xl text-lg leading-relaxed">{company.summary}</p>
-          <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground">
-            {company.description}
-          </p>
-        </div>
-        <dl className="h-fit rounded-xl bg-muted/35 p-6 text-sm">
-          <div className="flex gap-2">
-            <MapPin className="size-5" />
-            <div>
-              <dt className="font-medium">Lokalizacja</dt>
-              <dd className="mt-1 text-muted-foreground">{company.location}</dd>
+    <article className="ge-offer">
+      <div className="ge-wrap">
+        <nav aria-label="Powrót do ofert">
+          <BackLink to="/oferty">Wróć do ofert</BackLink>
+        </nav>
+        <header className="ge-summary">
+          <div>
+            <div className="ge-company-logo">
+              <CompanyLogo company={company} size="large" />
             </div>
+            <h1>{company.name}</h1>
+            <p className="ge-summary-lead">{company.summary}</p>
+            <p className="ge-summary-lead">{company.description}</p>
           </div>
-          <div className="mt-5 flex gap-2">
-            <Users className="size-5" />
-            <div>
-              <dt className="font-medium">Wielkość</dt>
-              <dd className="mt-1 text-muted-foreground">{company.sizeLabel}</dd>
+          <div className="ge-summary-terms">
+            <dl className="ge-company-facts">
+              <div>
+                <dt>
+                  <MapPin size={16} aria-hidden="true" />
+                  Lokalizacja
+                </dt>
+                <dd>{company.location}</dd>
+              </div>
+              <div>
+                <dt>
+                  <Users size={16} aria-hidden="true" />
+                  Wielkość
+                </dt>
+                <dd>{company.sizeLabel}</dd>
+              </div>
+            </dl>
+            {/^https?:\/\//i.test(company.websiteUrl) && (
+              <a
+                className="ge-text-link mt-4"
+                href={company.websiteUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Strona firmy <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </header>
+        <section className="ge-related" aria-labelledby="open-roles-heading">
+          <div className="ge-related-heading">
+            <h2 id="open-roles-heading">Otwarte role</h2>
+          </div>
+          {jobs.length > 0 ? (
+            <div className="ge-job-list">
+              {jobs.map((job) => (
+                <JobCard key={job.id} job={job} />
+              ))}
             </div>
-          </div>
-          {/^https?:\/\//i.test(company.websiteUrl) && (
-            <a
-              className="mt-6 inline-flex items-center gap-2 font-medium text-[var(--gui-link)] hover:underline"
-              href={company.websiteUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Strona firmy <ArrowUpRight className="size-4" />
-            </a>
+          ) : (
+            <p>Ta firma nie ma teraz aktywnych ofert.</p>
           )}
-        </dl>
+        </section>
       </div>
-      <section className="py-12">
-        <h2 className="text-2xl font-semibold">Otwarte role</h2>
-        {jobs.length > 0 ? (
-          <div className="mt-7 pp-job-list">
-            {jobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
-          </div>
-        ) : (
-          <p className="mt-5 text-lg">Ta firma nie ma teraz aktywnych ofert.</p>
-        )}
-      </section>
     </article>
   );
 }
