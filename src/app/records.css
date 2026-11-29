@@ -52,6 +52,18 @@
   font-size: 1rem;
   line-height: 1.75;
 }
+.record-screening {
+  display: grid;
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+.record-screening h4 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 .record-section {
   padding: 24px 0;
   border-top: 1px solid var(--gui-divider);

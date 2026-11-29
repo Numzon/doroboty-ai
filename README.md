@@ -17,9 +17,18 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:3001. No environment file, account, database or additional service is required. Package installation requires access to the npm registry.
+Open http://127.0.0.1:3001. No account, database or additional service is required. Package installation requires access to the npm registry.
 
-Select Anna or Marek as a candidate, Karolina or Tomasz as an employer, or the instructor. Publish a job, apply, switch person and record the employer decision. Changes survive reload in this browser; settings provide export, import and reset. AI and scores simulate prepared scenarios. Use example CVs only.
+Optional: to let AI propose screening questions in the job editor, create a git-ignored `.env.local` in the repository root and restart `npm run dev`:
+
+```sh
+OPENAI_API_KEY=sk-...
+# OPENAI_MODEL=gpt-6.2-sol
+```
+
+The key stays in the Vite Node process (dev and preview) and is never bundled. Without it, recruiters can still write questions manually.
+
+Select Anna or Marek as a candidate, Karolina or Tomasz as an employer, or the instructor. Publish a job, apply, switch person and record the employer decision. Changes survive reload in this browser; settings provide export, import and reset. Screening-question proposals use OpenAI when configured; the description template and scores simulate prepared scenarios. Use example CVs only.
 
 ## Build and verify
 

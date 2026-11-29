@@ -16,6 +16,7 @@ A participant can start with Node.js 24 and npm, extend the prototype and test a
 - Retain jobs, filters/list/map, companies, profiles, sample CVs, saved jobs, application drafts/submission and recruiting decisions.
 - Candidates write their application answers directly; there is no candidate notes editor or AI proposal flow. Legacy candidate notes/generated text remain separate from approved answers in version-1 saves and imports, and are preserved when saving or submitting a resumed draft.
 - Preserve employer source briefs separately from approved descriptions. UX demonstrations are not evidence of model quality or hiring probability.
+- Recruiters may add 2–4 screening questions per job: OpenAI proposes them from the role description and critical requirements through the local Vite server, the recruiter edits and approves the set once, and every candidate answers the same set beside the CV. Questions are never generated per CV and AI never assesses candidates; the recruiter decides.
 - Keep submitted applications/CVs immutable while profiles and jobs evolve.
 - Keep historical teaching evidence separate from locally created prototype records. The shipped stage is baseline only.
 

@@ -308,6 +308,22 @@ code {
   padding: 0;
   box-shadow: none;
 }
+.screening-intro h2 {
+  margin-bottom: var(--gui-space-xs);
+}
+.screening-questions {
+  display: grid;
+  gap: var(--gui-space-m);
+  padding: 0;
+  list-style: none;
+}
+.screening-questions li {
+  display: grid;
+  gap: 4px;
+}
+.screening-questions li > [data-slot="button"] {
+  justify-self: start;
+}
 .prototype-notice {
   padding: var(--gui-space-s) var(--gui-space-m);
   margin-bottom: var(--gui-space-m);

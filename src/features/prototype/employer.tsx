@@ -13,6 +13,8 @@ import {
   contractLabels,
 } from "@/features/jobs/presentation";
 import { currentPerson, jobSchema } from "./model";
+import { MAX_QUESTION_LENGTH, MIN_QUESTION_LENGTH, screeningQuestionsSchema } from "./screening";
+import { ScreeningQuestionsEditor, type ScreeningDraft } from "./screening-questions-editor";
 import { usePrototype } from "./store";
 import { Field } from "./workspace";
 import { Empty, NotFound, PageTitle } from "./shell";
@@ -77,6 +79,12 @@ export function EmployerJobEditor() {
   const [source, setSource] = useState(existing?.sourceBrief ?? "");
   const [generated, setGenerated] = useState(existing?.generatedDescription ?? "");
   const [approved, setApproved] = useState(false);
+  const [screening, setScreening] = useState<ScreeningDraft>(() => ({
+    requirements: existing?.criticalRequirements ?? "",
+    questions: existing?.screeningQuestions ?? [],
+    generated: existing?.generatedScreeningQuestions ?? [],
+    approved: Boolean(existing?.screeningQuestions?.length),
+  }));
   const [error, setError] = useState("");
   if (id !== "nowa" && !existing) return <NotFound />;
   function publish(e: FormEvent<HTMLFormElement>) {
@@ -84,6 +92,17 @@ export function EmployerJobEditor() {
     setError("");
     if (!approved) {
       setError("Zatwierdź opis przed publikacją.");
+      return;
+    }
+    const questions = screening.questions.map((q) => ({ id: q.id, text: q.text.trim() }));
+    if (questions.length && !screeningQuestionsSchema.safeParse(questions).success) {
+      setError(
+        `Sprawdź pytania dla kandydatów: dodaj od 2 do 4 pytań, każde od ${MIN_QUESTION_LENGTH} do ${MAX_QUESTION_LENGTH} znaków, albo usuń wszystkie pytania.`,
+      );
+      return;
+    }
+    if (questions.length && !screening.approved) {
+      setError("Zatwierdź pytania dla kandydatów przed publikacją.");
       return;
     }
     const data = new FormData(e.currentTarget);
@@ -97,6 +116,9 @@ export function EmployerJobEditor() {
       description,
       sourceBrief: source,
       generatedDescription: generated,
+      criticalRequirements: screening.requirements,
+      screeningQuestions: questions.length ? questions : undefined,
+      generatedScreeningQuestions: screening.generated.length ? screening.generated : undefined,
       category: data.get("category"),
       function: data.get("function"),
       remoteStatus: data.get("remoteStatus"),
@@ -218,6 +240,11 @@ export function EmployerJobEditor() {
             }}
           />
         </Field>
+        <ScreeningQuestionsEditor
+          value={screening}
+          onChange={setScreening}
+          context={{ title, description: description.trim() || source.trim() }}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           {(
             [

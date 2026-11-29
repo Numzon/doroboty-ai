@@ -138,4 +138,82 @@ describe("coherent browser scenario", () => {
       transition(state, { type: "publish", job: { ...updated, salaryMin: 500, salaryMax: 1 } }),
     ).toThrow();
   });
+  it("requires answers to the approved job questions and snapshots question text", () => {
+    let s = as(initialState(), "employer-brightlabs");
+    const job = s.jobs.find((x) => x.slug === "ai-operations-specialist")!;
+    const questions = [
+      { id: "q-one", text: "Opisz sytuację, w której zmieniłaś priorytety produktu." },
+      { id: "q-two", text: "Jak sprawdzasz, czy automatyzacja pomaga użytkownikom?" },
+    ];
+    s = transition(s, { type: "publish", job: { ...job, screeningQuestions: questions } });
+    s = as(s, "candidate-anna");
+    const base = {
+      type: "submit" as const,
+      jobId: job.id,
+      notes: "",
+      generated: "",
+      answer: "Approved application with sufficient context.",
+      consent: true,
+    };
+    const long = "Odpowiedź z konkretnym przykładem i wynikiem.";
+    expect(() => transition(s, base, time)).toThrow("pytanie pracodawcy");
+    expect(() =>
+      transition(
+        s,
+        {
+          ...base,
+          screeningAnswers: [
+            { questionId: "q-one", answer: long },
+            { questionId: "q-two", answer: "za krótko" },
+          ],
+        },
+        time,
+      ),
+    ).toThrow("pytanie pracodawcy");
+    s = transition(
+      s,
+      {
+        ...base,
+        screeningAnswers: [
+          { questionId: "q-two", answer: long },
+          { questionId: "q-one", answer: `  ${long}  ` },
+          { questionId: "q-unknown", answer: long },
+        ],
+      },
+      time,
+      "application-screening",
+    );
+    const app = s.applications.find((x) => x.id === "application-screening")!;
+    expect(app.screeningAnswers).toEqual([
+      { questionId: "q-one", question: questions[0].text, answer: long },
+      { questionId: "q-two", question: questions[1].text, answer: long },
+    ]);
+    s = as(s, "employer-brightlabs");
+    const edited = s.jobs.find((x) => x.id === job.id)!;
+    s = transition(s, {
+      type: "publish",
+      job: {
+        ...edited,
+        screeningQuestions: [{ ...questions[0], text: "Zupełnie nowe pytanie?" }, questions[1]],
+      },
+    });
+    expect(s.applications.find((x) => x.id === "application-screening")).toEqual(app);
+  });
+  it("accepts version-1 saves without screening fields and rejects invalid question sets", () => {
+    const legacy = JSON.parse(JSON.stringify(submitted()));
+    delete legacy.applications[0].screeningAnswers;
+    legacy.drafts.push({
+      candidateId: "candidate-anna",
+      jobId: legacy.jobs[1].id,
+      notes: "",
+      generated: "",
+      answer: "Draft",
+    });
+    const parsed = stateSchema.parse(legacy);
+    expect(parsed.applications[0].screeningAnswers).toEqual([]);
+    expect(parsed.drafts[0].screeningAnswers).toEqual([]);
+    const single = initialState();
+    single.jobs[0].screeningQuestions = [{ id: "q-one", text: "Jedno pytanie to za mało?" }];
+    expect(stateSchema.safeParse(single).success).toBe(false);
+  });
 });

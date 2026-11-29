@@ -1,6 +1,14 @@
 import { z } from "zod";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
+import {
+  MAX_QUESTION_LENGTH,
+  MAX_SCREENING_QUESTIONS,
+  screeningAnswerInputSchema,
+  screeningProposalSchema,
+  screeningQuestionsSchema,
+  type ScreeningAnswerInput,
+} from "./screening";
 import type { JobWithCompany } from "@/features/jobs/types";
 
 const id = z
@@ -53,6 +61,9 @@ export const jobSchema = z
     verificationStatus: z.enum(["unverified", "editorial", "employer_verified"]),
     sourceBrief: text.optional(),
     generatedDescription: text.optional(),
+    criticalRequirements: text.optional(),
+    screeningQuestions: screeningQuestionsSchema.optional(),
+    generatedScreeningQuestions: screeningProposalSchema.shape.questions.optional(),
   })
   .refine(
     (job) =>
@@ -115,6 +126,16 @@ const applicationSchema = z.object({
   answer: text.min(MIN_APPLICATION_ANSWER_LENGTH),
   sourceNotes: text,
   generatedAnswer: text,
+  screeningAnswers: z
+    .array(
+      z.object({
+        questionId: id,
+        question: z.string().trim().min(1).max(MAX_QUESTION_LENGTH),
+        answer: text.min(MIN_APPLICATION_ANSWER_LENGTH),
+      }),
+    )
+    .max(MAX_SCREENING_QUESTIONS)
+    .default([]),
   score: z.number().int().min(0).max(100),
   summary: text,
   stage: z.enum(stages),
@@ -129,6 +150,7 @@ const draftSchema = z.object({
   notes: text,
   generated: text,
   answer: text,
+  screeningAnswers: z.array(screeningAnswerInputSchema).max(MAX_SCREENING_QUESTIONS).default([]),
 });
 export const stateSchema = z
   .object({
@@ -201,13 +223,21 @@ export type Action =
   | { type: "select_person"; id: string | null }
   | { type: "profile"; value: z.infer<typeof profileSchema> }
   | { type: "toggle_saved"; jobId: string }
-  | { type: "draft"; jobId: string; notes: string; generated: string; answer: string }
+  | {
+      type: "draft";
+      jobId: string;
+      notes: string;
+      generated: string;
+      answer: string;
+      screeningAnswers?: ScreeningAnswerInput[];
+    }
   | {
       type: "submit";
       jobId: string;
       notes: string;
       generated: string;
       answer: string;
+      screeningAnswers?: ScreeningAnswerInput[];
       consent: boolean;
     }
   | { type: "stage"; applicationId: string; stage: Stage; note: string }
@@ -239,6 +269,7 @@ export function initialState(): State {
       "Pracowałem nad automatyzacją obsługi zgłoszeń. Poprowadziłem badania z użytkownikami i wdrożenie, które skróciło czas odpowiedzi o 25%. Chętnie opowiem o decyzjach i ograniczeniach tego projektu.",
     sourceNotes: "",
     generatedAnswer: "",
+    screeningAnswers: [],
     score: bob.exampleScore,
     summary: bob.exampleSummary,
     stage: "submitted",
@@ -298,6 +329,17 @@ export function transition(
     if (!action.consent) fail("Zatwierdź treść i zgodę na przesłanie aplikacji.");
     if (s.applications.some((x) => x.candidateId === p.id && x.jobId === job.id))
       fail("Aplikacja na tę ofertę została już wysłana.");
+    const given = new Map(
+      (action.screeningAnswers ?? []).map((item) => [item.questionId, item.answer.trim()]),
+    );
+    const screeningAnswers = (job.screeningQuestions ?? []).map((question) => {
+      const answer = given.get(question.id) ?? "";
+      if (answer.length < MIN_APPLICATION_ANSWER_LENGTH)
+        fail(
+          `Odpowiedz na każde pytanie pracodawcy (minimum ${MIN_APPLICATION_ANSWER_LENGTH} znaków).`,
+        );
+      return { questionId: question.id, question: question.text, answer };
+    });
     s.applications.push(
       applicationSchema.parse({
         id: newId,
@@ -310,6 +352,7 @@ export function transition(
         answer: action.answer,
         sourceNotes: action.notes,
         generatedAnswer: action.generated,
+        screeningAnswers,
         score: p.exampleScore,
         summary: p.exampleSummary,
         stage: "submitted",
