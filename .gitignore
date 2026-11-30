@@ -7,4 +7,5 @@ artifacts/
 .DS_Store
 *.tsbuildinfo
 .env*
+!.env.template
 npm-debug.log*

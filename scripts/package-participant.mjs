@@ -33,6 +33,7 @@ const entries = [
   ".prettierrc.json",
   ".prettierignore",
   ".gitignore",
+  ".env.template",
   "tokens.css",
   "GUI.md",
   "components.json",

@@ -19,11 +19,10 @@ npm run dev
 
 Open http://127.0.0.1:3001. No account, database or additional service is required. Package installation requires access to the npm registry.
 
-Optional: to let AI propose screening questions in the job editor, create a git-ignored `.env.local` in the repository root and restart `npm run dev`:
+Optional: to let AI propose screening questions in the job editor, copy [.env.template](.env.template) to a git-ignored `.env.local`, set `OPENAI_API_KEY` and restart `npm run dev`:
 
 ```sh
-OPENAI_API_KEY=sk-...
-# OPENAI_MODEL=gpt-6.2-sol
+cp .env.template .env.local
 ```
 
 The key stays in the Vite Node process (dev and preview) and is never bundled. Without it, recruiters can still write questions manually.
