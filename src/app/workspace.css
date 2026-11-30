@@ -308,6 +308,30 @@ code {
   padding: 0;
   box-shadow: none;
 }
+.screening-intro h2 {
+  margin-bottom: var(--gui-space-xs);
+}
+.screening-questions {
+  display: grid;
+  gap: var(--gui-space-m);
+  padding: 0;
+  list-style: none;
+}
+.screening-questions li {
+  display: grid;
+  gap: var(--gui-space-xs);
+}
+.screening-questions li > label {
+  font-size: var(--gui-text-xs);
+  font-weight: 650;
+  line-height: 1.6;
+}
+.screening-question-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gui-space-xs);
+}
 .prototype-notice {
   padding: var(--gui-space-s) var(--gui-space-m);
   margin-bottom: var(--gui-space-m);

@@ -24,7 +24,15 @@ export function ApplicationRecord({
 }: {
   application: Pick<
     Application,
-    "candidateId" | "candidateName" | "jobTitle" | "stage" | "answer" | "cv" | "score" | "summary"
+    | "candidateId"
+    | "candidateName"
+    | "jobTitle"
+    | "stage"
+    | "answer"
+    | "screeningAnswers"
+    | "cv"
+    | "score"
+    | "summary"
   >;
   companyName: string;
   audience: "candidate" | "employer";
@@ -78,6 +86,27 @@ export function ApplicationRecord({
                 </>
               ),
             },
+            ...(application.screeningAnswers.length
+              ? [
+                  {
+                    value: "questions",
+                    label: "Pytania",
+                    content: (
+                      <>
+                        <h3>Odpowiedzi na pytania do stanowiska</h3>
+                        <ol className="record-screening">
+                          {application.screeningAnswers.map((item) => (
+                            <li key={item.questionId}>
+                              <h4>{item.question}</h4>
+                              <p>{item.answer}</p>
+                            </li>
+                          ))}
+                        </ol>
+                      </>
+                    ),
+                  },
+                ]
+              : []),
             {
               value: "cv",
               label: "CV",

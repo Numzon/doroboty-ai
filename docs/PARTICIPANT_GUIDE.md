@@ -19,7 +19,9 @@ Open http://127.0.0.1:3001. If Node or registry access is blocked by your organi
 4. Record review, invitation, conversation and the next decision.
 5. Return to Anna and inspect the application history.
 
-Karolina and Tomasz see their respective companies in the interface; this is role simulation. All data is local and synthetic. CVs are prepared text examples, not real uploads. AI proposals and scores simulate the scenario.
+Karolina and Tomasz see their respective companies in the interface; this is role simulation. All data is local and synthetic. CVs are prepared text examples, not real uploads. The job description proposal and scores simulate the scenario.
+
+In Karolina's job editor, **Pytania dla kandydatów** lets AI propose 2–4 questions from the role description and critical requirements; the recruiter edits and approves them once, and every candidate answers the same set beside the CV. AI proposals need an `OPENAI_API_KEY` in `.env.local` (see README); without it you can type the questions yourself. Only job text goes to OpenAI, never candidate data.
 
 ## Save, share and recover
 

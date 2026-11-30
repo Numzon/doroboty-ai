@@ -18,6 +18,7 @@ if (fs.existsSync(target) && fs.readdirSync(target).length)
 verifyPacket(root);
 const entries = [
   "src",
+  "server",
   "public",
   "tests",
   "package.json",
@@ -32,6 +33,7 @@ const entries = [
   ".prettierrc.json",
   ".prettierignore",
   ".gitignore",
+  ".env.template",
   "tokens.css",
   "GUI.md",
   "components.json",
