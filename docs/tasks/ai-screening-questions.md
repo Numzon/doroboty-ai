@@ -24,6 +24,8 @@ Questions are not generated per CV. AI neither assesses candidates nor makes a h
 - Preview smoke test without a key: `POST /api/screening-questions` → 503 with the Polish `.env.local` guidance; `GET` → 405. `dist/` contains no `OPENAI_API_KEY` or `api.openai.com` strings.
 - Not run: a live OpenAI call (no key was available during implementation). Prompt quality and question relevance need the planned recruiter trial.
 - Inspected `artifacts/screening-editor-375.png`, `artifacts/screening-application-375.png` and `artifacts/screening-employer-1440.png`.
+- Follow-up UI fixes: hint while Przygotuj opis z AI is disabled; icon-only, vertically centered Ink delete button to the right of each question.
+- 2026-11-30: the product owner reported a manual check of the flow as OK. That report did not record its scope (for example, whether a live OpenAI call was made). It is not a recruiter trial.
 
 ## Review
 
