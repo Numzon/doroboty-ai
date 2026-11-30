@@ -164,32 +164,32 @@ export function ScreeningQuestionsEditor({
         <ol className="screening-questions">
           {questions.map((question, index) => (
             <li key={question.id}>
-              <div className="screening-question-head">
-                <label htmlFor={`screening-question-${question.id}`}>Pytanie {index + 1}</label>
+              <label htmlFor={`screening-question-${question.id}`}>Pytanie {index + 1}</label>
+              <div className="screening-question-row">
+                <Textarea
+                  id={`screening-question-${question.id}`}
+                  maxLength={MAX_QUESTION_LENGTH}
+                  value={question.text}
+                  onChange={(e) => {
+                    const text = e.target.value;
+                    editQuestions((current) =>
+                      current.map((item) => (item.id === question.id ? { ...item, text } : item)),
+                    );
+                  }}
+                />
                 <Button
                   type="button"
-                  size="sm"
+                  size="icon-sm"
                   aria-label={`Usuń pytanie ${index + 1}`}
+                  title={`Usuń pytanie ${index + 1}`}
                   onClick={() => {
                     focusAfter.current = "add";
                     editQuestions((current) => current.filter((item) => item.id !== question.id));
                   }}
                 >
                   <Trash2 aria-hidden="true" />
-                  Usuń
                 </Button>
               </div>
-              <Textarea
-                id={`screening-question-${question.id}`}
-                maxLength={MAX_QUESTION_LENGTH}
-                value={question.text}
-                onChange={(e) => {
-                  const text = e.target.value;
-                  editQuestions((current) =>
-                    current.map((item) => (item.id === question.id ? { ...item, text } : item)),
-                  );
-                }}
-              />
             </li>
           ))}
         </ol>

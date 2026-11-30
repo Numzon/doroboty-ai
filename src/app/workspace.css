@@ -321,16 +321,16 @@ code {
   display: grid;
   gap: var(--gui-space-xs);
 }
-.screening-question-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gui-space-s);
-}
-.screening-question-head label {
+.screening-questions li > label {
   font-size: var(--gui-text-xs);
   font-weight: 650;
   line-height: 1.6;
+}
+.screening-question-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--gui-space-xs);
 }
 .prototype-notice {
   padding: var(--gui-space-s) var(--gui-space-m);
