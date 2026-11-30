@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
@@ -163,31 +164,32 @@ export function ScreeningQuestionsEditor({
         <ol className="screening-questions">
           {questions.map((question, index) => (
             <li key={question.id}>
-              <Field label={`Pytanie ${index + 1}`}>
-                <Textarea
-                  id={`screening-question-${question.id}`}
-                  maxLength={MAX_QUESTION_LENGTH}
-                  value={question.text}
-                  onChange={(e) => {
-                    const text = e.target.value;
-                    editQuestions((current) =>
-                      current.map((item) => (item.id === question.id ? { ...item, text } : item)),
-                    );
+              <div className="screening-question-head">
+                <label htmlFor={`screening-question-${question.id}`}>Pytanie {index + 1}</label>
+                <Button
+                  type="button"
+                  size="sm"
+                  aria-label={`Usuń pytanie ${index + 1}`}
+                  onClick={() => {
+                    focusAfter.current = "add";
+                    editQuestions((current) => current.filter((item) => item.id !== question.id));
                   }}
-                />
-              </Field>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-label={`Usuń pytanie ${index + 1}`}
-                onClick={() => {
-                  focusAfter.current = "add";
-                  editQuestions((current) => current.filter((item) => item.id !== question.id));
+                >
+                  <Trash2 aria-hidden="true" />
+                  Usuń
+                </Button>
+              </div>
+              <Textarea
+                id={`screening-question-${question.id}`}
+                maxLength={MAX_QUESTION_LENGTH}
+                value={question.text}
+                onChange={(e) => {
+                  const text = e.target.value;
+                  editQuestions((current) =>
+                    current.map((item) => (item.id === question.id ? { ...item, text } : item)),
+                  );
                 }}
-              >
-                Usuń
-              </Button>
+              />
             </li>
           ))}
         </ol>

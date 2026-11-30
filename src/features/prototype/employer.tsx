@@ -86,6 +86,7 @@ export function EmployerJobEditor() {
     approved: Boolean(existing?.screeningQuestions?.length),
   }));
   const [error, setError] = useState("");
+  const canDraftDescription = source.trim().length >= 20 && title.trim().length >= 3;
   if (id !== "nowa" && !existing) return <NotFound />;
   function publish(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -183,11 +184,13 @@ export function EmployerJobEditor() {
             }}
           />
         </Field>
+        {/* Local template only; the brief must give it enough material. */}
         <div>
           <Button
             type="button"
             variant="outline"
-            disabled={source.trim().length < 20 || title.trim().length < 3}
+            disabled={!canDraftDescription}
+            aria-describedby={canDraftDescription ? undefined : "description-draft-help"}
             onClick={() => {
               setGenerated(
                 `${title}\n\nO roli\n${source.trim().slice(0, 10000)}\n\nJak pracujemy\nŁączymy potrzeby użytkowników, odpowiedzialne wykorzystanie AI i mierzalne efekty.\n\nProces rekrutacji\nPrześlij aplikację i opowiedz o projekcie, w którym Twoje decyzje wpłynęły na wynik.`,
@@ -197,6 +200,11 @@ export function EmployerJobEditor() {
           >
             Przygotuj opis z AI
           </Button>
+          {!canDraftDescription && (
+            <p id="description-draft-help" className="application-help mt-2">
+              Wpisz nazwę stanowiska (min. 3 znaki) i brief (min. 20 znaków), aby przygotować opis.
+            </p>
+          )}
         </div>
         {generated && (
           <section className="prototype-panel">
