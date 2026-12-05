@@ -24,9 +24,21 @@ export type ScreeningDraft = {
   approved: boolean;
 };
 
+const UNAVAILABLE =
+  "Generowanie pytań z AI jest niedostępne w tej wersji prototypu. Wpisz pytania ręcznie.";
+
+/** Message for an error response that did not come from our endpoint (static host, hosting firewall, platform). */
+function fallbackError(response: Response) {
+  if (response.status === 404) return UNAVAILABLE;
+  if (response.status === 429) {
+    const seconds = Number(response.headers.get("Retry-After"));
+    const wait = seconds > 0 ? `za ${Math.ceil(seconds / 60)} min` : "za kilka minut";
+    return `Wykorzystano limit propozycji AI. Spróbuj ponownie ${wait} albo wpisz pytania ręcznie.`;
+  }
+  return "Nie udało się przygotować pytań. Spróbuj ponownie albo wpisz pytania ręcznie.";
+}
+
 async function requestProposal(input: ScreeningRequest) {
-  const unavailable =
-    "Generowanie pytań z AI jest niedostępne w tej wersji prototypu. Wpisz pytania ręcznie.";
   let response: Response;
   try {
     response = await fetch(SCREENING_ENDPOINT, {
@@ -35,18 +47,20 @@ async function requestProposal(input: ScreeningRequest) {
       body: JSON.stringify(input),
     });
   } catch {
-    throw new Error(unavailable);
+    throw new Error(
+      "Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie albo wpisz pytania ręcznie.",
+    );
   }
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const message =
       body && typeof body === "object" && "error" in body && typeof body.error === "string"
         ? body.error
-        : unavailable;
+        : fallbackError(response);
     throw new Error(message);
   }
   const parsed = screeningProposalSchema.safeParse(body);
-  if (!parsed.success) throw new Error(unavailable);
+  if (!parsed.success) throw new Error(UNAVAILABLE);
   return parsed.data.questions;
 }
 

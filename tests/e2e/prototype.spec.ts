@@ -1008,16 +1008,22 @@ test("recruiter approves AI screening questions once and reads candidate answers
     "Jak zdecydujesz, którą część procesu obsługi zautomatyzować najpierw?",
   ];
   const requests: unknown[] = [];
-  let configured = false;
+  // missing-key: our endpoint without OPENAI_API_KEY; firewall: Vercel's rate limit (its own 429 body).
+  let mode: "missing-key" | "firewall" | "configured" = "missing-key";
   await page.route("**/api/screening-questions", async (route) => {
     requests.push(route.request().postDataJSON());
-    if (!configured)
+    if (mode === "missing-key")
       return route.fulfill({
         status: 503,
         json: {
           error:
             "Generowanie pytań z AI jest niedostępne: serwer nie ma ustawionego OPENAI_API_KEY. Wpisz pytania ręcznie.",
         },
+      });
+    if (mode === "firewall")
+      return route.fulfill({
+        status: 429,
+        json: { error: { code: "429", message: "Too Many Requests", id: "arn1::test" } },
       });
     return route.fulfill({ json: { questions: proposal } });
   });
@@ -1037,7 +1043,12 @@ test("recruiter approves AI screening questions once and reads candidate answers
   await page.getByLabel("Krytyczne wymagania stanowiska").fill(requirements);
   await generate.click();
   await expect(page.getByRole("alert")).toContainText("OPENAI_API_KEY");
-  configured = true;
+  mode = "firewall";
+  await generate.click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Wykorzystano limit propozycji AI. Spróbuj ponownie za kilka minut albo wpisz pytania ręcznie.",
+  );
+  mode = "configured";
   await generate.click();
   const first = page.getByRole("textbox", { name: "Pytanie 1", exact: true });
   await expect(first).toHaveValue(proposal[0]);

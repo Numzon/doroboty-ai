@@ -65,3 +65,4 @@ Daniel deployed commit `67e4512` to the Vercel project `atingo/doroboty-ai` (htt
 
 - Through the Vercel MCP connection (`.mcp.json`): promoted the newest deployment to resume automatic production releases, and restricted `OPENAI_API_KEY` to the Production environment.
 - The endpoint now logs one line per request with method, status and duration, never client addresses or request text, so a smoke check can see AI working in the hosting logs. A production-server test checks the lines and that the address and job title stay out of them.
+- The Vercel Firewall answers its 429 with its own JSON body (`{"error":{"code":"429",…}}`), which the editor treated as "not available in this version of the prototype". The editor now maps responses without the endpoint's message by status: 429 → limit message, 404 → unavailable, others → retry, network failure → connection message. The mocked AI journey covers the Firewall-shaped 429.
