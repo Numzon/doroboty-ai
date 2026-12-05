@@ -129,6 +129,12 @@ export function PrivacyPage() {
           scenariusz, w tym notatki.
         </p>
         <p>
+          Wyjątek: gdy pracodawca kliknie „Zaproponuj pytania z AI”, nazwa stanowiska, opis oferty
+          (lub brief) i krytyczne wymagania trafiają przez serwer tej strony do OpenAI, które
+          przygotowuje propozycję pytań. Dane kandydatów, CV ani odpowiedzi nie są wysyłane. Serwer
+          nie zapisuje treści zapytań. Nie wpisuj w ofercie danych osobowych.
+        </p>
+        <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
         </p>

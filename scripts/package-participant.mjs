@@ -26,6 +26,9 @@ const entries = [
   "index.html",
   "vite.config.ts",
   "tsconfig.json",
+  "tsconfig.vercel.json",
+  "vercel.json",
+  "api",
   "vitest.config.ts",
   "playwright.config.ts",
   "eslint.config.mjs",
@@ -33,6 +36,7 @@ const entries = [
   ".prettierrc.json",
   ".prettierignore",
   ".gitignore",
+  ".gitattributes",
   ".env.template",
   "tokens.css",
   "GUI.md",
@@ -51,6 +55,7 @@ const entries = [
   "docs/design-system",
   "docs/PARTICIPANT_GUIDE.md",
   "docs/SECURITY.md",
+  "docs/RELEASE.md",
   "docs/case",
 ];
 fs.mkdirSync(target, { recursive: true });

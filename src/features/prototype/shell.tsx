@@ -66,7 +66,7 @@ const employerNav = [
   ["/app/organizacja", "Organizacja", Building2],
 ] as const;
 export function Shell() {
-  const { state, issue, error, clearError } = usePrototype();
+  const { state, issue, error, clearError, conflict, loadOtherTab, keepThisTab } = usePrototype();
   const person = currentPerson(state);
   const { pathname } = useLocation();
   const workspace = pathname.startsWith("/app") && person;
@@ -90,6 +90,20 @@ export function Shell() {
   const content = (
     <>
       <>
+        {conflict && (
+          <Notice>
+            Dane prototypu zmieniły się w innej karcie. Zmiany z tej karty nie są teraz zapisywane,
+            żeby nie nadpisać tamtych. Wybierz, które dane zachować.
+            <span className="mt-2 flex flex-wrap gap-2">
+              <Button type="button" size="sm" onClick={loadOtherTab}>
+                Wczytaj dane z innej karty
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={keepThisTab}>
+                Zachowaj zmiany z tej karty
+              </Button>
+            </span>
+          </Notice>
+        )}
         {issue && (
           <Notice>
             {issue}{" "}

@@ -12,9 +12,11 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // Journeys run against the production server built by `npm run build`, without an OpenAI key.
   webServer: {
-    command: "npm run preview -- --port 3106",
-    url: "http://127.0.0.1:3106",
+    command: "node dist-server/production.js",
+    url: "http://127.0.0.1:3106/healthz",
+    env: { PORT: "3106", HOST: "127.0.0.1", OPENAI_API_KEY: "" },
     reuseExistingServer: false,
   },
 });

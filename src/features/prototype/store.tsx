@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { initialState, transition, type Action, type State } from "./model";
-import { parseState, readState, saveState, type StoragePort } from "./storage";
+import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 function browserStorage(): StoragePort | null {
   try {
     return window.localStorage;
@@ -14,16 +14,22 @@ function useStore() {
   const [issue, setIssue] = useState(loaded.issue);
   const [error, setError] = useState("");
   const [blocked, setBlocked] = useState(loaded.blocked);
+  const [original, setOriginal] = useState(loaded.original);
+  // Another tab wrote the save: stop saving here until the person picks which data to keep.
+  const [conflict, setConflict] = useState(false);
   const latest = useRef(state);
   function commit(next: State, replace = false) {
     latest.current = next;
     setState(next);
     setError("");
-    if (blocked && !replace) return;
+    if ((blocked || conflict) && !replace) return;
     try {
       saveState(browserStorage(), next);
       setIssue("");
-      if (replace) setBlocked(false);
+      if (replace) {
+        setBlocked(false);
+        setConflict(false);
+      }
     } catch (e) {
       setIssue((e as Error).message);
     }
@@ -54,16 +60,35 @@ function useStore() {
   useEffect(() => {
     document.documentElement.classList.remove("dark");
   }, []);
+  useEffect(() => {
+    // Fires only for writes from other tabs; key null means the site's storage was cleared.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) setConflict(true);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   return {
     state,
     issue,
     error,
     blocked,
-    original: loaded.original,
+    conflict,
+    original,
     run,
     importState,
     clearError: () => setError(""),
     reset: () => commit(initialState(), true),
+    loadOtherTab: () => {
+      const next = readState(browserStorage());
+      latest.current = next.state;
+      setState(next.state);
+      setIssue(next.issue);
+      setBlocked(next.blocked);
+      setOriginal(next.original);
+      setConflict(false);
+    },
+    keepThisTab: () => commit(latest.current, true),
   };
 }
 type Store = ReturnType<typeof useStore>;

@@ -25,7 +25,7 @@ Optional: to let AI propose screening questions in the job editor, copy [.env.te
 cp .env.template .env.local
 ```
 
-The key stays in the Vite Node process (dev and preview) and is never bundled. Without it, recruiters can still write questions manually.
+The key stays in the server process (Vite dev/preview, `npm start` or the Vercel Function) and is never bundled. Proposals are limited to 5 per person per hour and 200 per day for the site (`AI_LIMIT_PER_HOUR`, `AI_LIMIT_PER_DAY`). Without a key, recruiters can still write questions manually.
 
 Select Anna or Marek as a candidate, Karolina or Tomasz as an employer, or the instructor. Publish a job, apply, switch person and record the employer decision. Changes survive reload in this browser; settings provide export, import and reset. Screening-question proposals use OpenAI when configured; the description template and scores simulate prepared scenarios. Use example CVs only.
 
@@ -33,10 +33,10 @@ Select Anna or Marek as a candidate, Karolina or Tomasz as an employer, or the i
 
 ```sh
 npm run build
-npm run preview
+npm start
 ./scripts/verify
 ```
 
-The static output is dist/. Browser checks require an already provisioned Playwright Chromium; starting the app never installs it. See [participant guide](docs/PARTICIPANT_GUIDE.md), [architecture](docs/architecture.md), [current features](FEATURES.md) and [case protocol](docs/case/CASE_PROTOCOL.md).
+`npm run build` writes the static app to dist/ and the production server to dist-server/; `npm start` serves both on http://127.0.0.1:3001 and reads `.env`/`.env.local` when present. `npm run preview` still previews the static build through Vite. Browser checks run against the production server and require an already provisioned Playwright Chromium; starting the app never installs it. The public site is meant for Vercel (`vercel.json`, `api/screening-questions.ts`); to publish, follow the [release, rollback and incident runbook](docs/RELEASE.md). See [participant guide](docs/PARTICIPANT_GUIDE.md), [architecture](docs/architecture.md), [current features](FEATURES.md) and [case protocol](docs/case/CASE_PROTOCOL.md).
 
 To distribute a baseline participant package, run npm run package:participant -- /absolute/output/directory. This excludes Git history and instructor source material. Never distribute this repository’s history as a stage-safe packet.

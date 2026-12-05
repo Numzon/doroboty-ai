@@ -29,9 +29,9 @@ Changes survive reload in this browser. Settings can export a JSON file, import 
 
 A URL shares the interface, not your local changes. To transfer a scenario, share the exported file and import it in the other browser. Exports include all personas, applications and notes; never enter real personal data.
 
-## Static build
+## Build and share
 
-Run npm run build. Serve dist/ through any static HTTP host. No provider account is needed for local development. Do not open index.html via file://; ES modules need HTTP. Hash links work without route rewrite configuration.
+Run npm run build, then npm start to serve the built app and the AI endpoint on http://127.0.0.1:3001. dist/ alone can go to any static HTTP host, but AI question proposals then show an error and questions are typed manually. To publish with AI (on Vercel), follow docs/RELEASE.md. No provider account is needed for local development. Do not open index.html via file://; ES modules need HTTP. Hash links work without route rewrite configuration.
 
 ## Verification
 

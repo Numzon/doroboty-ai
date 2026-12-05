@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { generateScreeningQuestions, ScreeningError } from "./screening-questions";
+import {
+  createRateLimiter,
+  generateScreeningQuestions,
+  readAiLimits,
+  ScreeningError,
+} from "./screening-questions";
 
 const input = {
   title: "AI Product Manager",
@@ -58,5 +63,25 @@ describe("OpenAI screening question proposals", () => {
     await expect(
       generateScreeningQuestions(input, { apiKey: "k", model: "m", fetch }),
     ).rejects.toThrow("OPENAI_API_KEY");
+  });
+});
+
+describe("AI call limits", () => {
+  it("frees a client's hourly and the site's daily allowance as the windows slide", () => {
+    let now = 0;
+    const limiter = createRateLimiter({ perClientPerHour: 1, perDay: 2 }, () => now);
+    expect(limiter.take("a")).toBeNull();
+    expect(limiter.take("a")).toEqual({ limit: "client", retryAfter: 3600 });
+    now = 3_600_001;
+    expect(limiter.take("a")).toBeNull();
+    expect(limiter.take("b")).toEqual({ limit: "daily", retryAfter: 82_800 });
+    now = 86_400_001;
+    expect(limiter.take("b")).toBeNull();
+  });
+  it("defaults to 5 per hour and 200 per day and rejects non-positive values", () => {
+    expect(readAiLimits({})).toEqual({ perClientPerHour: 5, perDay: 200 });
+    expect(readAiLimits({ AI_LIMIT_PER_HOUR: "10" }).perClientPerHour).toBe(10);
+    for (const bad of ["0", "-1", "2.5", "many"])
+      expect(() => readAiLimits({ AI_LIMIT_PER_HOUR: bad })).toThrow("AI_LIMIT_PER_HOUR");
   });
 });

@@ -1016,7 +1016,7 @@ test("recruiter approves AI screening questions once and reads candidate answers
         status: 503,
         json: {
           error:
-            "Generowanie pytań z AI jest niedostępne: brak OPENAI_API_KEY w pliku .env.local. Wpisz pytania ręcznie.",
+            "Generowanie pytań z AI jest niedostępne: serwer nie ma ustawionego OPENAI_API_KEY. Wpisz pytania ręcznie.",
         },
       });
     return route.fulfill({ json: { questions: proposal } });
@@ -1117,4 +1117,54 @@ test("recruiter approves AI screening questions once and reads candidate answers
   await page.screenshot({ path: "artifacts/screening-employer-1440.png", fullPage: true });
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test("an unexpected render error shows recovery steps and the saved data download", async ({
+  page,
+}) => {
+  await page.addInitScript(
+    ([key, saved]) => {
+      localStorage.setItem(key, saved);
+      Object.defineProperty(Intl.NumberFormat.prototype, "format", {
+        get() {
+          throw new Error("Forced render failure");
+        },
+      });
+    },
+    [STORAGE_KEY, JSON.stringify(initialState())],
+  );
+  await page.goto("/#/oferty");
+  await expect(page.getByRole("heading", { name: "Coś poszło nie tak" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Odśwież stronę" })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pobierz kopię danych" }).click();
+  expect((await download).suggestedFilename()).toBe("doroboty-kopia-danych.json");
+});
+
+test("another tab's change pauses saving until the person picks which data to keep", async ({
+  context,
+}) => {
+  const first = await context.newPage();
+  const second = await context.newPage();
+  const active = (page: Page) =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).activePersonId, STORAGE_KEY);
+  const notice = (page: Page) =>
+    page.getByRole("status").filter({ hasText: "zmieniły się w innej karcie" });
+  await first.goto("/#/oferty");
+  await choose(second, "Anna Kowalska");
+  await expect(notice(first)).toBeVisible();
+  const anna = await active(second);
+
+  await choose(first, "Marek Nowak");
+  expect(await active(first)).toBe(anna);
+  await first.getByRole("button", { name: "Zachowaj zmiany z tej karty" }).click();
+  await expect(notice(first)).toHaveCount(0);
+  const marek = await active(first);
+  expect(marek).not.toBe(anna);
+
+  await expect(notice(second)).toBeVisible();
+  await second.getByRole("button", { name: "Wczytaj dane z innej karty" }).click();
+  await expect(notice(second)).toHaveCount(0);
+  await expect(second.getByText("Marek Nowak").first()).toBeVisible();
+  expect(await active(second)).toBe(marek);
 });

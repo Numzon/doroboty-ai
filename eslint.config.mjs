@@ -6,6 +6,8 @@ export default tseslint.config(
   {
     ignores: [
       "dist/**",
+      "dist-server/**",
+      ".vercel/**",
       "node_modules/**",
       "playwright-report*/**",
       "test-results/**",

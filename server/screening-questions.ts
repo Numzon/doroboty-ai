@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { Connect, Plugin } from "vite";
+import type { Plugin } from "vite";
 import {
   MAX_QUESTION_LENGTH,
   MAX_SCREENING_QUESTIONS,
@@ -8,15 +8,88 @@ import {
   screeningProposalSchema,
   screeningRequestSchema,
   type ScreeningRequest,
-} from "../src/features/prototype/screening";
+} from "../src/features/prototype/screening.js";
 
 /**
  * Server-only OpenAI call for per-job screening question proposals. Runs inside the Vite dev/preview
- * process so the API key never reaches the static bundle, browser storage or exports.
+ * process, the production server (server/production.ts) and the Vercel Function
+ * (api/screening-questions.ts), so the API key never reaches the static bundle, browser storage or
+ * exports. Relative imports carry `.js`: Vercel runs this file as unbundled Node ESM.
  */
 const OPENAI_URL = "https://api.openai.com/v1/responses";
 const MAX_BODY_BYTES = 64_000;
 const TIMEOUT_MS = 45_000;
+const HOUR_MS = 3_600_000;
+const DAY_MS = 86_400_000;
+export const DEFAULT_MODEL = "gpt-6.2-sol";
+
+/** OpenAI calls allowed per client per hour and for the whole site per rolling 24 hours. */
+export type AiLimits = { perClientPerHour: number; perDay: number };
+
+/** Reads AI_LIMIT_PER_HOUR / AI_LIMIT_PER_DAY; an invalid value stops startup instead of removing the limit. */
+export function readAiLimits(env: Record<string, string | undefined>): AiLimits {
+  const read = (name: string, fallback: number) => {
+    const raw = env[name]?.trim();
+    if (!raw) return fallback;
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 1)
+      throw new Error(`${name} must be a positive integer, got "${raw}"`);
+    return value;
+  };
+  return { perClientPerHour: read("AI_LIMIT_PER_HOUR", 5), perDay: read("AI_LIMIT_PER_DAY", 200) };
+}
+
+/** In-memory sliding windows: one process, reset on restart. */
+export function createRateLimiter(limits: AiLimits, now: () => number = Date.now) {
+  const clients = new Map<string, number[]>();
+  let daily: number[] = [];
+  return {
+    /** Records one OpenAI call, or returns which limit is exhausted and the seconds until it frees up. */
+    take(client: string): { limit: "client" | "daily"; retryAfter: number } | null {
+      const at = now();
+      daily = daily.filter((time) => time > at - DAY_MS);
+      if (daily.length >= limits.perDay)
+        return { limit: "daily", retryAfter: Math.ceil((daily[0] + DAY_MS - at) / 1000) };
+      const recent = (clients.get(client) ?? []).filter((time) => time > at - HOUR_MS);
+      if (recent.length >= limits.perClientPerHour) {
+        clients.set(client, recent);
+        return { limit: "client", retryAfter: Math.ceil((recent[0] + HOUR_MS - at) / 1000) };
+      }
+      recent.push(at);
+      clients.set(client, recent);
+      daily.push(at);
+      // Forget idle clients so the map stays bounded by recent traffic.
+      if (clients.size > limits.perDay)
+        for (const [key, times] of clients) if (times.at(-1)! <= at - HOUR_MS) clients.delete(key);
+      return null;
+    },
+  };
+}
+
+function header(req: IncomingMessage, name: string) {
+  const value = req.headers[name];
+  return Array.isArray(value) ? value.join(",") : value;
+}
+
+/** Behind a hosting proxy (TRUST_PROXY=1) the last X-Forwarded-For entry is the one the proxy added. */
+export function clientAddress(req: IncomingMessage, trustProxy: boolean) {
+  const forwarded = trustProxy ? header(req, "x-forwarded-for")?.split(",").at(-1)?.trim() : "";
+  return forwarded || req.socket.remoteAddress || "unknown";
+}
+
+/** Browsers mark cross-site requests; non-browser clients are bounded by the rate limits instead. */
+function fromSameSite(req: IncomingMessage, trustProxy: boolean) {
+  const site = header(req, "sec-fetch-site");
+  if (site) return site === "same-origin";
+  const origin = header(req, "origin");
+  if (!origin) return true;
+  const host = (trustProxy && header(req, "x-forwarded-host")) || header(req, "host");
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
 
 const INSTRUCTIONS = `Jesteś asystentem rekrutera. Na podstawie nazwy stanowiska, opisu i krytycznych wymagań zaproponuj od ${MIN_SCREENING_QUESTIONS} do ${MAX_SCREENING_QUESTIONS} pytań, na które każdy kandydat odpowie pisemnie w formularzu zgłoszenia, obok CV.
 Cel: odpowiedzi mają pokazać rekruterowi to, czego zwykle nie widać w CV — jak kandydat podchodzi do problemów kluczowych dla tego stanowiska — i pomóc mu zdecydować, czy kontynuować rekrutację.
@@ -93,7 +166,7 @@ export async function generateScreeningQuestions(
     throw new ScreeningError(
       502,
       response.status === 401
-        ? "OpenAI odrzuciło klucz API. Sprawdź OPENAI_API_KEY w pliku .env.local."
+        ? "OpenAI odrzuciło klucz API. Sprawdź OPENAI_API_KEY na serwerze (lokalnie w pliku .env.local)."
         : response.status === 429
           ? "Przekroczono limit zapytań OpenAI. Spróbuj ponownie za chwilę."
           : "OpenAI nie zwróciło propozycji. Spróbuj ponownie lub wpisz pytania ręcznie.",
@@ -140,18 +213,35 @@ function send(res: ServerResponse, status: number, body: unknown) {
   res.end(JSON.stringify(body));
 }
 
-export function screeningQuestionsHandler(options: {
+type ScreeningHandlerOptions = {
   apiKey: string | undefined;
   model: string;
+  limits: AiLimits;
+  /** Read client address and host from the hosting proxy's X-Forwarded-* headers. */
+  trustProxy?: boolean;
   fetch?: typeof fetch;
-}): Connect.NextHandleFunction {
+  now?: () => number;
+};
+
+export function screeningQuestionsHandler(
+  options: ScreeningHandlerOptions,
+): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
+  const limiter = createRateLimiter(options.limits, options.now);
+  const trustProxy = options.trustProxy ?? false;
   return async (req, res) => {
     try {
       if (req.method !== "POST") throw new ScreeningError(405, "Użyj metody POST.");
+      if (!fromSameSite(req, trustProxy))
+        throw new ScreeningError(
+          403,
+          "Propozycje pytań można pobierać tylko z edytora oferty na tej stronie.",
+        );
+      const type = header(req, "content-type")?.split(";")[0].trim().toLowerCase();
+      if (type !== "application/json") throw new ScreeningError(415, "Nieprawidłowe zapytanie.");
       if (!options.apiKey)
         throw new ScreeningError(
           503,
-          "Generowanie pytań z AI jest niedostępne: brak OPENAI_API_KEY w pliku .env.local. Wpisz pytania ręcznie.",
+          "Generowanie pytań z AI jest niedostępne: serwer nie ma ustawionego OPENAI_API_KEY. Wpisz pytania ręcznie.",
         );
       const parsed = screeningRequestSchema.safeParse(await readJson(req));
       if (!parsed.success)
@@ -159,6 +249,20 @@ export function screeningQuestionsHandler(options: {
           400,
           "Uzupełnij nazwę stanowiska, opis (min. 30 znaków) i krytyczne wymagania (min. 10 znaków).",
         );
+      const limited = limiter.take(clientAddress(req, trustProxy));
+      if (limited) {
+        // No client address or request text in logs.
+        console.warn(
+          `[screening-questions] ${limited.limit === "daily" ? "Daily" : "Per-client hourly"} AI limit reached`,
+        );
+        res.setHeader("Retry-After", String(limited.retryAfter));
+        throw new ScreeningError(
+          429,
+          limited.limit === "daily"
+            ? "Dzienny limit propozycji AI dla tej strony został wykorzystany. Spróbuj ponownie jutro albo wpisz pytania ręcznie."
+            : `Wykorzystano limit ${options.limits.perClientPerHour} propozycji AI na godzinę. Spróbuj ponownie za ${Math.ceil(limited.retryAfter / 60)} min albo wpisz pytania ręcznie.`,
+        );
+      }
       const questions = await generateScreeningQuestions(parsed.data, {
         apiKey: options.apiKey,
         model: options.model,
@@ -175,10 +279,7 @@ export function screeningQuestionsHandler(options: {
   };
 }
 
-export function screeningQuestionsPlugin(options: {
-  apiKey: string | undefined;
-  model: string;
-}): Plugin {
+export function screeningQuestionsPlugin(options: ScreeningHandlerOptions): Plugin {
   const handler = screeningQuestionsHandler(options);
   const path = `/${SCREENING_ENDPOINT}`;
   return {

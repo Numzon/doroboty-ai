@@ -137,8 +137,8 @@ export function ScreeningQuestionsEditor({
       </Field>
       <p id="screening-requirements-help" className="application-help">
         Najlepiej jedno wymaganie w wierszu — co jest naprawdę krytyczne od pierwszego dnia. Do AI
-        trafiają tylko nazwa stanowiska, opis oferty (lub brief) i te wymagania, bez danych
-        kandydatów.
+        (OpenAI) trafiają przez serwer tej strony tylko nazwa stanowiska, opis oferty (lub brief) i
+        te wymagania, bez danych kandydatów. Nie wpisuj tu danych osobowych.
       </p>
       <div>
         <Button type="button" variant="outline" disabled={pending} onClick={generate}>
