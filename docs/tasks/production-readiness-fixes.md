@@ -58,3 +58,10 @@ Verification (Windows, Node 24.14.0):
 - The compiled function, served by a throwaway Node harness with OpenAI `fetch` stubbed: cross-site 403, `text/plain` 415, two 200s then 429 with `Retry-After: 3600` for one visitor (limit 2), 200 for another visitor, 3 stubbed OpenAI calls; without a key 503.
 
 Not verified: a real Vercel deployment, the Firewall rule, Vercel's runtime (Node 26.x is selected by the `engines` range; the local gate runs Node 24) and a live OpenAI call through the Vercel Function.
+
+## Follow-up: first Vercel deployment (2026-12-05)
+
+Daniel deployed commit `67e4512` to the Vercel project `atingo/doroboty-ai` (https://doroboty-ai-pi.vercel.app), added the environment variables and the Firewall rule, and tested Instant Rollback. Vercel Logs looked empty because the handler logged only limit hits and unexpected failures, and production still pointed at the rolled-back deployment.
+
+- Through the Vercel MCP connection (`.mcp.json`): promoted the newest deployment to resume automatic production releases, and restricted `OPENAI_API_KEY` to the Production environment.
+- The endpoint now logs one line per request with method, status and duration, never client addresses or request text, so a smoke check can see AI working in the hosting logs. A production-server test checks the lines and that the address and job title stay out of them.

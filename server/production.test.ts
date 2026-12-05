@@ -3,7 +3,7 @@ import { request as httpRequest, type IncomingHttpHeaders, type Server } from "n
 import { connect, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeAll, afterAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import {
   ASSET_CACHE_CONTROL,
   createProductionServer,
@@ -119,6 +119,26 @@ describe("production server", () => {
     expect((await propose({ "content-type": "text/plain" })).status).toBe(415);
     expect(calls()).toBe(0);
     expect((await propose()).status).toBe(200);
+  });
+
+  it("logs one status line per proposal request without client addresses or job text", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const { propose } = await start({ OPENAI_API_KEY: "test-key", TRUST_PROXY: "1" });
+      await propose({ "x-forwarded-for": "203.0.113.77" });
+      await propose({ "x-forwarded-for": "203.0.113.77", "sec-fetch-site": "cross-site" });
+      const lines = log.mock.calls.map((args) => args.join(" "));
+      expect(lines).toEqual([
+        expect.stringMatching(/^\[screening-questions\] POST 200 \d+ms$/),
+        expect.stringMatching(/^\[screening-questions\] POST 403 \d+ms$/),
+      ]);
+      for (const line of lines) {
+        expect(line).not.toContain("203.0.113.77");
+        expect(line).not.toContain(job.title);
+      }
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("limits OpenAI calls per client per hour and per day for the whole site", async () => {

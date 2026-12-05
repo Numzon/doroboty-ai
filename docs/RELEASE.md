@@ -38,7 +38,7 @@ Run on the production address before announcing the release:
 1. The home page and `#/oferty` load over HTTPS with no padlock warning.
 2. Choose Anna Kowalska, open an offer, save a draft application and reload: the draft is still there.
 3. Choose Karolina Wiśniewska, open a job editor and click **Zaproponuj pytania z AI** once: 2–4 questions appear.
-4. In Vercel **Logs** for this deployment, `/api/screening-questions` returned 200 and there are no `[screening-questions] Unexpected failure` lines.
+4. In Vercel **Logs** (project level, environment Production, last hour; Hobby keeps runtime logs for one hour), step 3 left a `[screening-questions] POST 200 …ms` line and there are no `[screening-questions] Unexpected failure` lines.
 5. After the first release only: in the browser's developer tools (Network → the document request), the response has a `Content-Security-Policy` header.
 
 **Roll back** if step 1, 2 or 5 fails, or if step 3 fails for a reason other than the shown daily limit.

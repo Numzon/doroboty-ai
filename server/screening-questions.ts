@@ -229,6 +229,7 @@ export function screeningQuestionsHandler(
   const limiter = createRateLimiter(options.limits, options.now);
   const trustProxy = options.trustProxy ?? false;
   return async (req, res) => {
+    const started = Date.now();
     try {
       if (req.method !== "POST") throw new ScreeningError(405, "Użyj metody POST.");
       if (!fromSameSite(req, trustProxy))
@@ -276,6 +277,9 @@ export function screeningQuestionsHandler(
         error: known ? error.message : "Nie udało się przygotować pytań. Spróbuj ponownie.",
       });
     }
+    // One line per request so hosting logs show whether AI works: status and duration only,
+    // never client addresses or request text.
+    console.log(`[screening-questions] ${req.method} ${res.statusCode} ${Date.now() - started}ms`);
   };
 }
 
