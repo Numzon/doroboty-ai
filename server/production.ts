@@ -35,14 +35,17 @@ export const SECURITY_HEADERS: Record<string, string> = {
   // Browsers ignore HSTS on plain-HTTP local runs; behind the host's HTTPS it pins TLS.
   "Strict-Transport-Security": "max-age=15552000",
 };
-// The app loads only its own files; same-origin frames show the sample CV PDFs. The only outside origin is
-// PostHog EU ingestion for SYS-15 analytics (POSTHOG_HOST; server/production.test.ts keeps them equal).
+// The app loads only its own files; same-origin frames show the sample CV PDFs. The only outside origins
+// are PostHog EU ingestion and its remote-configuration JSON for SYS-15 analytics (POSTHOG_HOST and
+// POSTHOG_ASSETS_HOST; src/features/prototype/analytics.test.ts keeps them equal). Session replay
+// compresses recordings in a blob: worker.
 export const HTML_CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
-  "connect-src 'self' https://eu.i.posthog.com",
+  "connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com",
+  "worker-src 'self' blob:",
   "frame-src 'self'",
   "object-src 'self'",
   "base-uri 'self'",

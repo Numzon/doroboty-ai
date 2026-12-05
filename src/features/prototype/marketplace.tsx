@@ -276,7 +276,10 @@ export function JobsPage() {
                 <div className="ge-active-filters">
                   {activeFilters.map(([key, value]) => (
                     <button
-                      className="ge-chip"
+                      // Query and location chips repeat text the visitor typed.
+                      className={
+                        key === "query" || key === "location" ? "ge-chip ph-no-capture" : "ge-chip"
+                      }
                       key={key}
                       aria-label={`Usuń filtr: ${value}`}
                       ref={(element) => {

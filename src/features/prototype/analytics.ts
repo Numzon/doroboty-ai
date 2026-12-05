@@ -2,9 +2,11 @@ import type { CaptureResult, PostHog } from "posthog-js";
 
 /**
  * Anonymous product analytics (SYS-15), active only in builds with VITE_PUBLIC_POSTHOG_PROJECT_TOKEN.
- * PostHog EU only; the CSP in server/production.ts and vercel.json allows just this host.
+ * PostHog EU only; the CSP in server/production.ts and vercel.json allows just these hosts: ingestion,
+ * and the asset host for the project's remote configuration (JSON, never scripts).
  */
 export const POSTHOG_HOST = "https://eu.i.posthog.com";
+export const POSTHOG_ASSETS_HOST = "https://eu-assets.i.posthog.com";
 
 type Client = Pick<PostHog, "capture" | "captureException">;
 type EventProperties = Record<string, string | number | boolean>;
@@ -45,11 +47,24 @@ export function sanitizeEvent(event: CaptureResult, location: PageLocation): Cap
   return sanitized;
 }
 
+/** Session replay attribute mask: link targets lose hash-route queries (search text). */
+export function maskReplayAttribute(name: string, value: string) {
+  return name === "href" ? withoutQueries(value) : value;
+}
+
+/**
+ * Privacy contract on top of sanitizeEvent:
+ * - Autocapture skips typing surfaces, link targets (hash routes carry search queries) and everything
+ *   inside a `ph-no-capture` container (candidate data, typed filter chips).
+ * - Session replay masks every input value, blocks `ph-no-capture` containers and strips queries
+ *   from recorded page and request URLs. Console logs are not recorded.
+ */
 export function initAnalytics(token: string | undefined) {
   if (!token) return;
   // Loaded on demand so builds without a token (local, tests, participant packages) never ship the SDK.
-  client = import("posthog-js")
-    .then(({ default: posthog }) => {
+  // The recorder is bundled because the CSP allows no outside scripts.
+  client = Promise.all([import("posthog-js"), import("posthog-js/dist/posthog-recorder")])
+    .then(([{ default: posthog }]) => {
       posthog.init(token, {
         api_host: POSTHOG_HOST,
         defaults: "2026-08-30",
@@ -57,18 +72,39 @@ export function initAnalytics(token: string | undefined) {
         persistence: "memory",
         person_profiles: "never",
         respect_dnt: true,
-        // Only explicit events, pageviews from the router and errors; project settings cannot widen this
-        // because remote configuration is never fetched.
-        advanced_disable_flags: true,
+        // Remote configuration is fetched so the project's replay setting applies; feature flags are unused.
+        advanced_disable_feature_flags: true,
         disable_external_dependency_loading: true,
-        autocapture: false,
+        autocapture: {
+          css_selector_ignorelist: [
+            ".ph-no-autocapture",
+            "[data-ph-no-autocapture]",
+            "input",
+            "textarea",
+            "select",
+            "[contenteditable]",
+          ],
+          element_attribute_ignorelist: ["href"],
+        },
         rageclick: false,
         capture_pageview: false,
         capture_pageleave: false,
         capture_dead_clicks: false,
         capture_heatmaps: false,
         capture_performance: false,
-        disable_session_recording: true,
+        session_recording: {
+          maskAllInputs: true,
+          // Links on the listing (view switch, pagination) carry the typed query in their href.
+          maskAttributeFn: maskReplayAttribute,
+          maskCapturedNetworkRequestFn: (request) => ({
+            ...request,
+            name: withoutQueries(request.name),
+          }),
+          // The AI proposal request body holds the employer's typed job description.
+          recordHeaders: false,
+          recordBody: false,
+        },
+        enable_recording_console_log: false,
         disable_surveys: true,
         disable_product_tours: true,
         disable_conversations: true,

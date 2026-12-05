@@ -53,11 +53,13 @@ export function ApplicationRecord({
             {candidate ? "Moje aplikacje" : "Kandydaci"}
           </BackLink>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">{title}</span>
+          <span aria-current="page" className="ph-no-capture">
+            {title}
+          </span>
         </nav>
-        <h1>{title}</h1>
+        <h1 className="ph-no-capture">{title}</h1>
         <div className="record-meta">
-          <span>
+          <span className="ph-no-capture">
             {context} · {companyName}
           </span>
           <span className="record-stage" tabIndex={-1} ref={statusRef}>
@@ -82,7 +84,7 @@ export function ApplicationRecord({
               content: (
                 <>
                   <h3>Przesłana aplikacja</h3>
-                  <p>{application.answer}</p>
+                  <p className="ph-no-capture">{application.answer}</p>
                 </>
               ),
             },
@@ -94,7 +96,7 @@ export function ApplicationRecord({
                     content: (
                       <>
                         <h3>Odpowiedzi na pytania do stanowiska</h3>
-                        <ol className="record-screening">
+                        <ol className="record-screening ph-no-capture">
                           {application.screeningAnswers.map((item) => (
                             <li key={item.questionId}>
                               <h4>{item.question}</h4>
@@ -127,7 +129,7 @@ export function ApplicationRecord({
         >
           {children}
         </RecordSheet>
-        <aside className="recruiting-margin" aria-label="Historia i podsumowanie">
+        <aside className="recruiting-margin ph-no-capture" aria-label="Historia i podsumowanie">
           <section aria-labelledby="process-heading">
             <h2 id="process-heading">Historia procesu</h2>
             <ProcessTimeline

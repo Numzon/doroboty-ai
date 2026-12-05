@@ -28,7 +28,7 @@ On Vercel these limits live in the memory of each function instance. Vercel may 
 
 Also keep **Deployment Protection** at _Standard Protection_ (the default) so preview links require a Vercel login.
 
-In the PostHog project, enable **Settings → Project → Discard client IP data** (the privacy page promises it). Data goes only to `https://eu.i.posthog.com`; a token from a US project will not work because the CSP allows only the EU host.
+In the PostHog project, enable **Settings → Project → Discard client IP data** (the privacy page promises it) and keep **Autocapture** and **Record user sessions** on: the app follows these project settings. Data goes only to `https://eu.i.posthog.com` (remote configuration from `https://eu-assets.i.posthog.com`); a token from a US project will not work because the CSP allows only the EU hosts.
 
 ### Other Node.js hosts
 

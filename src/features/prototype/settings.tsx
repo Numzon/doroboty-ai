@@ -142,12 +142,16 @@ export function PrivacyPage() {
         </p>
         <p>
           Opublikowana wersja strony zbiera anonimowe statystyki użycia w PostHog (serwery w Unii
-          Europejskiej): które podstrony są otwierane, wykonanie kluczowych akcji (np. wysłanie
-          aplikacji, publikacja oferty, użycie propozycji AI) bez wpisanej treści oraz techniczne
-          informacje o błędach strony. Nie używamy ciasteczek ani stałego identyfikatora, nie
-          łączymy statystyk z wybraną postacią, a adres IP nie jest zapisywany. Po odświeżeniu
-          strony wizyta liczy się od nowa. Ustawienie „Do Not Track” w przeglądarce wyłącza
-          statystyki.
+          Europejskiej): które podstrony są otwierane, kliknięcia przycisków i linków, wykonanie
+          kluczowych akcji (np. wysłanie aplikacji, publikacja oferty, użycie propozycji AI) bez
+          wpisanej treści oraz techniczne informacje o błędach strony. Nagrywamy też przebieg wizyty
+          (ruchy myszy, kliknięcia, wygląd ekranu), żeby zobaczyć, jak korzystasz z interfejsu.
+          Pola, w których piszesz, są pomijane, a ich treść w nagraniach jest zamaskowana. Dane
+          kandydatów (imiona, profil, CV, odpowiedzi, notatki i podsumowania) oraz wpisane
+          wyszukiwane frazy są wyłączone ze statystyk i zasłonięte w nagraniach. Nie używamy
+          ciasteczek ani stałego identyfikatora, nie łączymy statystyk z wybraną postacią, a adres
+          IP nie jest zapisywany. Po odświeżeniu strony wizyta liczy się od nowa. Ustawienie „Do Not
+          Track” w przeglądarce wyłącza statystyki i nagrania.
         </p>
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane

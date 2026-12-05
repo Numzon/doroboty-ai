@@ -1,7 +1,13 @@
 import type { CaptureResult } from "posthog-js";
 import { describe, expect, it } from "vitest";
 import { HTML_CSP } from "../../../server/production";
-import { POSTHOG_HOST, routePath, sanitizeEvent } from "./analytics";
+import {
+  maskReplayAttribute,
+  POSTHOG_ASSETS_HOST,
+  POSTHOG_HOST,
+  routePath,
+  sanitizeEvent,
+} from "./analytics";
 
 const origin = "https://doroboty.example";
 const event = (properties: CaptureResult["properties"], extra: Partial<CaptureResult> = {}) =>
@@ -49,7 +55,16 @@ describe("analytics privacy", () => {
     expect(sent).not.toHaveProperty("$set_once");
   });
 
+  it("keeps typed search text out of link targets in session recordings", () => {
+    expect(maskReplayAttribute("href", "#/oferty?query=Jan%20Kowalski&page=2")).toBe("#/oferty");
+    expect(maskReplayAttribute("href", `${origin}/#/oferty?location=Krak%C3%B3w`)).toBe(
+      `${origin}/#/oferty`,
+    );
+    expect(maskReplayAttribute("aria-label", "Strona 2")).toBe("Strona 2");
+  });
+
   it("is allowed by the page CSP", () => {
-    expect(HTML_CSP).toContain(`connect-src 'self' ${POSTHOG_HOST};`);
+    expect(HTML_CSP).toContain(`connect-src 'self' ${POSTHOG_HOST} ${POSTHOG_ASSETS_HOST};`);
+    expect(HTML_CSP).toContain("script-src 'self';");
   });
 });

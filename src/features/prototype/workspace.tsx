@@ -43,7 +43,7 @@ export function PersonPicker() {
       <p className="mt-4 mb-8 text-muted-foreground">
         Wybierz profil, z którego chcesz korzystać w prototypie. Hasło nie jest potrzebne.
       </p>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="ph-no-capture grid gap-5 sm:grid-cols-2">
         {people.map((person) => (
           <article key={person.id} className="prototype-panel">
             <h2 className="text-xl">{person.name}</h2>
@@ -104,7 +104,9 @@ export function WorkspaceHome() {
   );
   return (
     <>
-      <PageTitle>Witaj, {person.name.split(" ")[0]}</PageTitle>
+      <PageTitle>
+        Witaj, <span className="ph-no-capture">{person.name.split(" ")[0]}</span>
+      </PageTitle>
       <div className="grid gap-5 sm:grid-cols-3">
         {[
           ["Aplikacje", applications.length],
@@ -174,10 +176,10 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
           </Link>
         }
       >
-        {preview ? person.name : "Twój profil"}
+        {preview ? <span className="ph-no-capture">{person.name}</span> : "Twój profil"}
       </PageTitle>
       {preview ? (
-        <div className="prototype-panel space-y-4">
+        <div className="prototype-panel ph-no-capture space-y-4">
           <h2>{person.headline}</h2>
           <p>{person.location}</p>
           <p>{person.bio}</p>
@@ -342,7 +344,7 @@ export function ApplyPage() {
           <header className="application-form-intro">
             <h2 id="application-form-title">Twoja aplikacja</h2>
             <p>
-              Aplikujesz jako <strong>{person.name}</strong>.
+              Aplikujesz jako <strong className="ph-no-capture">{person.name}</strong>.
             </p>
           </header>
           <section className="application-form-section" aria-labelledby="application-cv-title">
@@ -538,7 +540,10 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
       <div className="mt-6 space-y-4">
         {applications.length ? (
           applications.map((a) => (
-            <article className="prototype-panel" key={a.id}>
+            <article
+              className={employer ? "prototype-panel ph-no-capture" : "prototype-panel"}
+              key={a.id}
+            >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <Link
