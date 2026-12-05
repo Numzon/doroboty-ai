@@ -4,7 +4,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
-import { usePostHog } from "@posthog/react";
+import { track } from "./analytics";
 
 export function downloadText(name: string, text: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -18,7 +18,6 @@ export function downloadText(name: string, text: string, type = "application/jso
 }
 export function SettingsPage() {
   const { state, reset, importState, original } = usePrototype();
-  const posthog = usePostHog();
   const [pending, setPending] = useState<"reset" | "import" | null>(null);
   const [raw, setRaw] = useState("");
   const [error, setError] = useState("");
@@ -41,11 +40,11 @@ export function SettingsPage() {
   }
   function confirm() {
     if (pending === "reset") {
-      posthog?.capture("scenario_reset");
+      track("scenario_reset");
       reset();
       setMessage("Przywrócono scenariusz początkowy.");
     } else if (importState(raw)) {
-      posthog?.capture("scenario_imported");
+      track("scenario_imported");
       setMessage("Dane zostały zaimportowane.");
     }
     setPending(null);
@@ -63,7 +62,7 @@ export function SettingsPage() {
           <Button
             variant="outline"
             onClick={() => {
-              posthog?.capture("scenario_exported");
+              track("scenario_exported");
               downloadText("doroboty-scenariusz.json", serializeState(state));
             }}
           >
@@ -132,14 +131,23 @@ export function PrivacyPage() {
         </p>
         <p>
           Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Aplikacja nie wysyła
-          ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały lokalny
-          scenariusz, w tym notatki.
+          ich treści do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały
+          lokalny scenariusz, w tym notatki.
         </p>
         <p>
           Wyjątek: gdy pracodawca kliknie „Zaproponuj pytania z AI”, nazwa stanowiska, opis oferty
           (lub brief) i krytyczne wymagania trafiają przez serwer tej strony do OpenAI, które
           przygotowuje propozycję pytań. Dane kandydatów, CV ani odpowiedzi nie są wysyłane. Serwer
           nie zapisuje treści zapytań. Nie wpisuj w ofercie danych osobowych.
+        </p>
+        <p>
+          Opublikowana wersja strony zbiera anonimowe statystyki użycia w PostHog (serwery w Unii
+          Europejskiej): które podstrony są otwierane, wykonanie kluczowych akcji (np. wysłanie
+          aplikacji, publikacja oferty, użycie propozycji AI) bez wpisanej treści oraz techniczne
+          informacje o błędach strony. Nie używamy ciasteczek ani stałego identyfikatora, nie
+          łączymy statystyk z wybraną postacią, a adres IP nie jest zapisywany. Po odświeżeniu
+          strony wizyta liczy się od nowa. Ustawienie „Do Not Track” w przeglądarce wyłącza
+          statystyki.
         </p>
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane

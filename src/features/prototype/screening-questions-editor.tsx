@@ -15,7 +15,7 @@ import {
   type ScreeningRequest,
 } from "./screening";
 import { Field } from "./workspace";
-import { usePostHog } from "@posthog/react";
+import { track } from "./analytics";
 
 /** Editable per-job question set; `generated` keeps the untouched AI proposal for later comparison. */
 export type ScreeningDraft = {
@@ -39,15 +39,12 @@ function fallbackError(response: Response) {
   return "Nie udało się przygotować pytań. Spróbuj ponownie albo wpisz pytania ręcznie.";
 }
 
-async function requestProposal(input: ScreeningRequest, distinctId: string) {
+async function requestProposal(input: ScreeningRequest) {
   let response: Response;
   try {
     response = await fetch(SCREENING_ENDPOINT, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-PostHog-Distinct-ID": distinctId,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     });
   } catch {
@@ -74,14 +71,11 @@ export function ScreeningQuestionsEditor({
   value,
   onChange,
   context,
-  distinctId,
 }: {
   value: ScreeningDraft;
   onChange: Dispatch<SetStateAction<ScreeningDraft>>;
   context: { title: string; description: string };
-  distinctId: string;
 }) {
-  const posthog = usePostHog();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -115,7 +109,7 @@ export function ScreeningQuestionsEditor({
     }
     setPending(true);
     try {
-      const proposal = await requestProposal(input.data, distinctId);
+      const proposal = await requestProposal(input.data);
       const next = proposal.map((text) => ({ id: newQuestionId(), text }));
       focusAfter.current = `screening-question-${next[0].id}`;
       onChange((current) => ({
@@ -124,11 +118,12 @@ export function ScreeningQuestionsEditor({
         questions: next,
         approved: false,
       }));
-      posthog?.capture("screening_questions_generated", { question_count: proposal.length });
+      track("screening_questions_generated", { question_count: proposal.length });
       setStatus(
         `AI zaproponowało ${proposal.length} pytania. Sprawdź je, popraw i zatwierdź przed publikacją.`,
       );
     } catch (e) {
+      track("screening_questions_failed");
       setError((e as Error).message);
     } finally {
       setPending(false);

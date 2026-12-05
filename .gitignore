@@ -11,4 +11,3 @@ artifacts/
 .env*
 !.env.template
 npm-debug.log*
-.env

@@ -1,7 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
-import { captureAiGeneration, type AiObservabilityClient } from "./posthog-ai.js";
-import type { PostHogLogs } from "./posthog-logs.js";
 import {
   MAX_QUESTION_LENGTH,
   MAX_SCREENING_QUESTIONS,
@@ -135,45 +133,13 @@ type OutputContent = { type?: string; text?: string; refusal?: string };
 type OpenAIResponse = {
   status?: string;
   output?: { type?: string; content?: OutputContent[] }[];
-  usage?: { input_tokens?: number; output_tokens?: number };
-};
-
-type GenerationOptions = {
-  apiKey: string;
-  model: string;
-  fetch?: typeof fetch;
-  posthog?: AiObservabilityClient;
-  traceId?: string;
-  distinctId?: string;
 };
 
 export async function generateScreeningQuestions(
   input: ScreeningRequest,
-  options: GenerationOptions,
+  options: { apiKey: string; model: string; fetch?: typeof fetch },
 ): Promise<string[]> {
   const request = options.fetch ?? fetch;
-  const prompt = `<oferta>\nNazwa stanowiska: ${input.title}\n\nOpis stanowiska:\n${input.description}\n\nKrytyczne wymagania:\n${input.requirements}\n</oferta>`;
-  const started = Date.now();
-  const capture = (details: {
-    output?: string;
-    inputTokens?: number;
-    outputTokens?: number;
-    httpStatus?: number;
-    isError?: boolean;
-  }) => {
-    if (!options.traceId) return;
-    captureAiGeneration(options.posthog, {
-      distinctId: options.distinctId,
-      traceId: options.traceId,
-      model: options.model,
-      input: [
-        { role: "system", content: INSTRUCTIONS },
-        { role: "user", content: prompt },
-      ],
-      latency: (Date.now() - started) / 1000,
-      ...details,
-    });
-  };
   let response: Response;
   try {
     response = await request(OPENAI_URL, {
@@ -186,19 +152,17 @@ export async function generateScreeningQuestions(
         model: options.model,
         store: false,
         instructions: INSTRUCTIONS,
-        input: prompt,
+        input: `<oferta>\nNazwa stanowiska: ${input.title}\n\nOpis stanowiska:\n${input.description}\n\nKrytyczne wymagania:\n${input.requirements}\n</oferta>`,
         text: { format: RESPONSE_FORMAT },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
-    capture({ isError: true });
     throw new ScreeningError(502, "Nie udało się połączyć z OpenAI. Spróbuj ponownie za chwilę.");
   }
   if (!response.ok) {
     // Log only the status: request bodies contain recruiter free text.
     console.warn(`[screening-questions] OpenAI responded with HTTP ${response.status}`);
-    capture({ httpStatus: response.status, isError: true });
     throw new ScreeningError(
       502,
       response.status === 401
@@ -208,40 +172,21 @@ export async function generateScreeningQuestions(
           : "OpenAI nie zwróciło propozycji. Spróbuj ponownie lub wpisz pytania ręcznie.",
     );
   }
-  let data: OpenAIResponse;
-  try {
-    data = (await response.json()) as OpenAIResponse;
-  } catch (error) {
-    capture({ httpStatus: response.status, isError: true });
-    throw error;
-  }
+  const data = (await response.json()) as OpenAIResponse;
   const content = data.output
     ?.filter((item) => item.type === "message")
     .flatMap((item) => item.content ?? []);
-  const text = content?.find((part) => part.type === "output_text")?.text;
-  const details = {
-    output: text,
-    inputTokens: data.usage?.input_tokens,
-    outputTokens: data.usage?.output_tokens,
-    httpStatus: response.status,
-  };
-  if (content?.some((part) => part.type === "refusal")) {
-    capture({ ...details, isError: true });
+  if (content?.some((part) => part.type === "refusal"))
     throw new ScreeningError(
       422,
       "Model odmówił przygotowania pytań dla tej treści. Zmień opis lub wpisz pytania ręcznie.",
     );
-  }
-  if (data.status !== "completed" || !text) {
-    capture({ ...details, isError: true });
+  const text = content?.find((part) => part.type === "output_text")?.text;
+  if (data.status !== "completed" || !text)
     throw new ScreeningError(502, "Odpowiedź OpenAI była niepełna. Spróbuj ponownie.");
-  }
   try {
-    const questions = screeningProposalSchema.parse(JSON.parse(text)).questions;
-    capture(details);
-    return questions;
+    return screeningProposalSchema.parse(JSON.parse(text)).questions;
   } catch {
-    capture({ ...details, isError: true });
     throw new ScreeningError(502, "Propozycja AI miała niepoprawny format. Spróbuj ponownie.");
   }
 }
@@ -272,8 +217,6 @@ type ScreeningHandlerOptions = {
   apiKey: string | undefined;
   model: string;
   limits: AiLimits;
-  posthog?: AiObservabilityClient;
-  posthogLogs?: PostHogLogs;
   /** Read client address and host from the hosting proxy's X-Forwarded-* headers. */
   trustProxy?: boolean;
   fetch?: typeof fetch;
@@ -325,9 +268,6 @@ export function screeningQuestionsHandler(
         apiKey: options.apiKey,
         model: options.model,
         fetch: options.fetch,
-        posthog: options.posthog,
-        traceId: crypto.randomUUID(),
-        distinctId: header(req, "x-posthog-distinct-id")?.trim() || undefined,
       });
       send(res, 200, { questions });
     } catch (error) {
@@ -337,13 +277,8 @@ export function screeningQuestionsHandler(
         error: known ? error.message : "Nie udało się przygotować pytań. Spróbuj ponownie.",
       });
     }
-    // This isolated exporter record contains status and duration only, never addresses or request text.
-    options.posthogLogs?.info("screening_question_request_completed", {
-      "http.request.method": req.method ?? "unknown",
-      "http.response.status_code": res.statusCode,
-      duration_ms: Date.now() - started,
-    });
-    // Keep the existing hosting log output local; it is intentionally not exported.
+    // One line per request so hosting logs show whether AI works: status and duration only,
+    // never client addresses or request text.
     console.log(`[screening-questions] ${req.method} ${res.statusCode} ${Date.now() - started}ms`);
   };
 }
@@ -351,16 +286,13 @@ export function screeningQuestionsHandler(
 export function screeningQuestionsPlugin(options: ScreeningHandlerOptions): Plugin {
   const handler = screeningQuestionsHandler(options);
   const path = `/${SCREENING_ENDPOINT}`;
-  const shutdownLogs = () => void options.posthogLogs?.shutdown().catch(() => {});
   return {
     name: "doroboty-screening-questions",
     configureServer(server) {
       server.middlewares.use(path, handler);
-      server.httpServer?.once("close", shutdownLogs);
     },
     configurePreviewServer(server) {
       server.middlewares.use(path, handler);
-      server.httpServer?.once("close", shutdownLogs);
     },
   };
 }

@@ -1,5 +1,3 @@
-import { createAiObservabilityClient } from "../server/posthog-ai.js";
-import { createPostHogLogs } from "../server/posthog-logs.js";
 import {
   DEFAULT_MODEL,
   readAiLimits,
@@ -18,14 +16,5 @@ export default screeningQuestionsHandler({
   apiKey: process.env.OPENAI_API_KEY || undefined,
   model: process.env.OPENAI_MODEL || DEFAULT_MODEL,
   limits: readAiLimits(process.env),
-  posthog: createAiObservabilityClient({
-    projectToken: process.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN,
-    host: process.env.VITE_PUBLIC_POSTHOG_HOST,
-  }),
-  posthogLogs: createPostHogLogs({
-    projectToken: process.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN,
-    host: process.env.VITE_PUBLIC_POSTHOG_HOST,
-    environment: process.env.NODE_ENV,
-  }),
   trustProxy: true,
 });
