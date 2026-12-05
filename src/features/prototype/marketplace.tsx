@@ -27,6 +27,7 @@ import { usePrototype } from "./store";
 import { currentPerson, publishedJobs } from "./model";
 import { NotFound } from "./shell";
 import { cn } from "@/lib/utils";
+import { track } from "./analytics";
 
 const categoryFilters = [
   ["", "Wszystkie"],
@@ -160,6 +161,10 @@ export function JobsPage() {
       if (value) next.set(key, value);
       else next.delete(key);
     }
+    track("job_search_submitted", {
+      has_query: Boolean(String(data.get("query") ?? "").trim()),
+      has_location_filter: Boolean(String(data.get("location") ?? "").trim()),
+    });
     setParams(next);
   }
   const locations = [...new Set(all.flatMap((x) => x.locations))];
@@ -392,7 +397,10 @@ export function JobPage() {
                     variant="outline"
                     aria-label="Zapisz ofertę"
                     aria-pressed={saved}
-                    onClick={() => run({ type: "toggle_saved", jobId: job.id })}
+                    onClick={() => {
+                      run({ type: "toggle_saved", jobId: job.id });
+                      if (!saved) track("job_saved", { job_category: job.category });
+                    }}
                   >
                     <Bookmark className={cn(saved && "fill-current")} />
                     Zapisz ofertę

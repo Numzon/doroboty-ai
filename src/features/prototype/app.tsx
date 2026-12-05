@@ -1,4 +1,6 @@
-import { HashRouter, Routes, Route, Navigate } from "react-router";
+import { useEffect } from "react";
+import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router";
+import { trackPageview } from "./analytics";
 import { PrototypeProvider } from "./store";
 import { Shell, NotFound } from "./shell";
 import HomePage from "./home";
@@ -17,6 +19,14 @@ import {
 import { EmployerJobs, EmployerJobEditor, CompanyEditor } from "./employer";
 import { SettingsPage, PrivacyPage } from "./settings";
 import { CasePage } from "./case";
+/** One pageview per route; query changes (search, filters) are not separate pages. */
+function PageviewTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    trackPageview();
+  }, [pathname]);
+  return null;
+}
 function AppRoutes() {
   return (
     <Routes>
@@ -151,6 +161,7 @@ export function App() {
   return (
     <PrototypeProvider>
       <HashRouter>
+        <PageviewTracker />
         <AppRoutes />
       </HashRouter>
     </PrototypeProvider>

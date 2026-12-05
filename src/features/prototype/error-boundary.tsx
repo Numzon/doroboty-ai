@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { captureException } from "./analytics";
 import { downloadText } from "./settings";
 import { STORAGE_KEY } from "./storage";
 
@@ -8,6 +9,9 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { faile
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    captureException(error);
   }
   render() {
     return this.state.failed ? <CrashScreen /> : this.props.children;

@@ -6,6 +6,7 @@ import { usePrototype } from "@/features/prototype/store";
 import type { JobWithCompany } from "./types";
 import { categoryLabels, contractLabels, remoteLabels } from "./presentation";
 import { SalaryFact } from "./salary-fact";
+import { track } from "@/features/prototype/analytics";
 
 /** One white card per offer. The title is the single link; the arrow disc is decorative. */
 export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }) {
@@ -41,7 +42,10 @@ export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }
             size="icon-sm"
             aria-label={`Zapisz ofertę: ${job.title}`}
             aria-pressed={saved}
-            onClick={() => run({ type: "toggle_saved", jobId: job.id })}
+            onClick={() => {
+              run({ type: "toggle_saved", jobId: job.id });
+              if (!saved) track("job_saved", { job_category: job.category });
+            }}
           >
             <Bookmark aria-hidden="true" />
           </Button>

@@ -16,6 +16,7 @@ import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
+import { track } from "./analytics";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -156,8 +157,10 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
           location: String(data.get("location")),
         },
       })
-    )
+    ) {
+      track("profile_saved");
       setMessage("Profil został zapisany.");
+    }
   }
   return (
     <>
@@ -308,6 +311,10 @@ export function ApplyPage() {
         consent,
       })
     ) {
+      track("application_submitted", {
+        job_category: job!.category,
+        has_screening_questions: questions.length > 0,
+      });
       submittedOnce.current = true;
       setSubmitted(true);
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -477,8 +484,13 @@ export function ApplyPage() {
                       answer,
                       screeningAnswers: screeningInput,
                     })
-                  )
+                  ) {
+                    track("application_draft_saved", {
+                      job_category: job.category,
+                      has_screening_questions: questions.length > 0,
+                    });
                     setMessage("Szkic został zapisany.");
+                  }
                 }}
               >
                 Zapisz szkic

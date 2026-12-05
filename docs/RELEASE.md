@@ -13,12 +13,13 @@ Owner: Daniel. The public site runs on **Vercel**: Vercel's CDN serves the built
 
 Set these in **Project → Settings → Environment Variables**. Never commit them or paste them into the app. Changes apply only to new deployments: redeploy after editing.
 
-| Variable            | Environments    | Notes                                                                                                                                                |
-| ------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OPENAI_API_KEY`    | Production only | Separate OpenAI project/key for production, with a monthly spending limit. Leave it out of Preview and Development so preview links cannot spend it. |
-| `OPENAI_MODEL`      | optional        | Default `gpt-6.2-sol`.                                                                                                                               |
-| `AI_LIMIT_PER_HOUR` | optional        | Default `5` OpenAI calls per visitor (IP address) per hour.                                                                                          |
-| `AI_LIMIT_PER_DAY`  | optional        | Default `200` OpenAI calls per rolling 24 hours.                                                                                                     |
+| Variable                            | Environments    | Notes                                                                                                                                                               |
+| ----------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENAI_API_KEY`                    | Production only | Separate OpenAI project/key for production, with a monthly spending limit. Leave it out of Preview and Development so preview links cannot spend it.                |
+| `OPENAI_MODEL`                      | optional        | Default `gpt-6.2-sol`.                                                                                                                                              |
+| `AI_LIMIT_PER_HOUR`                 | optional        | Default `5` OpenAI calls per visitor (IP address) per hour.                                                                                                         |
+| `AI_LIMIT_PER_DAY`                  | optional        | Default `200` OpenAI calls per rolling 24 hours.                                                                                                                    |
+| `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN` | Production only | Optional. Public project token (`phc_…`) of the PostHog **EU** project; enables anonymous analytics (SYS-15). Built into the bundle, so redeploy after changing it. |
 
 On Vercel these limits live in the memory of each function instance. Vercel may run several instances and starts new ones after deployments or idle periods, so they are a first line of defence, not a hard ceiling. The hard ceilings are:
 
@@ -26,6 +27,8 @@ On Vercel these limits live in the memory of each function instance. Vercel may 
 - **Vercel Firewall rate limit** (free on Hobby, one rule per project): **Firewall → Configure → + New Rule**, name `ai-proposals`, condition _Request Path_ equals `/api/screening-questions`, action _Rate Limit_, Fixed Window `600` seconds, limit `3` requests, key _IP_, then _Too Many Requests (429)_. Save, **Review Changes**, **Publish**. Counters are per Vercel region.
 
 Also keep **Deployment Protection** at _Standard Protection_ (the default) so preview links require a Vercel login.
+
+In the PostHog project, enable **Settings → Project → Discard client IP data** (the privacy page promises it). Data goes only to `https://eu.i.posthog.com`; a token from a US project will not work because the CSP allows only the EU host.
 
 ### Other Node.js hosts
 

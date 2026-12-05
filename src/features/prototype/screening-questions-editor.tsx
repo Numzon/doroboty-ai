@@ -15,6 +15,7 @@ import {
   type ScreeningRequest,
 } from "./screening";
 import { Field } from "./workspace";
+import { track } from "./analytics";
 
 /** Editable per-job question set; `generated` keeps the untouched AI proposal for later comparison. */
 export type ScreeningDraft = {
@@ -117,10 +118,12 @@ export function ScreeningQuestionsEditor({
         questions: next,
         approved: false,
       }));
+      track("screening_questions_generated", { question_count: proposal.length });
       setStatus(
         `AI zaproponowało ${proposal.length} pytania. Sprawdź je, popraw i zatwierdź przed publikacją.`,
       );
     } catch (e) {
+      track("screening_questions_failed");
       setError((e as Error).message);
     } finally {
       setPending(false);

@@ -18,6 +18,7 @@ import { ScreeningQuestionsEditor, type ScreeningDraft } from "./screening-quest
 import { usePrototype } from "./store";
 import { Field } from "./workspace";
 import { Empty, NotFound, PageTitle } from "./shell";
+import { track } from "./analytics";
 
 export function EmployerJobs() {
   const { state } = usePrototype();
@@ -156,7 +157,14 @@ export function EmployerJobEditor() {
       );
       return;
     }
-    if (run({ type: "publish", job: parsed.data })) navigate("/app/oferty");
+    if (run({ type: "publish", job: parsed.data })) {
+      track("job_published", {
+        is_new_job: !existing,
+        job_category: parsed.data.category,
+        has_screening_questions: questions.length > 0,
+      });
+      navigate("/app/oferty");
+    }
   }
   return (
     <>
@@ -321,8 +329,10 @@ export function CompanyEditor() {
         name: String(data.get("name")),
         description: String(data.get("description")),
       })
-    )
+    ) {
+      track("company_profile_saved");
       setMessage("Dane firmy zostały zapisane.");
+    }
   }
   return (
     <>
