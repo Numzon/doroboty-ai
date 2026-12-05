@@ -5,6 +5,8 @@ import path from "node:path";
 import { pipeline } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { SCREENING_ENDPOINT } from "../src/features/prototype/screening";
+import { createAiObservabilityClient } from "./posthog-ai";
+import { createPostHogLogs } from "./posthog-logs";
 import { DEFAULT_MODEL, readAiLimits, screeningQuestionsHandler } from "./screening-questions";
 
 /**
@@ -38,10 +40,11 @@ export const SECURITY_HEADERS: Record<string, string> = {
 // The app loads only its own files; same-origin frames show the sample CV PDFs.
 export const HTML_CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://*.posthog.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
-  "connect-src 'self'",
+  "connect-src 'self' https://*.posthog.com",
+  "worker-src 'self' blob:",
   "frame-src 'self'",
   "object-src 'self'",
   "base-uri 'self'",
@@ -98,10 +101,23 @@ export function createProductionServer(options: {
   const { env } = options;
   const root = path.resolve(options.distDir);
   const apiKey = env.OPENAI_API_KEY || undefined;
+  const posthog = createAiObservabilityClient({
+    projectToken: env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN,
+    host: env.VITE_PUBLIC_POSTHOG_HOST,
+    reportMissing: env.NODE_ENV !== "production",
+  });
+  const posthogLogs = createPostHogLogs({
+    projectToken: env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN,
+    host: env.VITE_PUBLIC_POSTHOG_HOST,
+    environment: env.NODE_ENV,
+    reportMissing: env.NODE_ENV !== "production",
+  });
   const ai = screeningQuestionsHandler({
     apiKey,
     model: env.OPENAI_MODEL || DEFAULT_MODEL,
     limits: readAiLimits(env),
+    posthog,
+    posthogLogs,
     trustProxy: env.TRUST_PROXY === "1",
     fetch: options.fetch,
   });
@@ -132,7 +148,13 @@ export function createProductionServer(options: {
       else res.destroy();
     }
   });
-  return { server, aiConfigured: Boolean(apiKey) };
+  return {
+    server,
+    aiConfigured: Boolean(apiKey),
+    posthogLogs,
+    shutdownAiObservability: () => Promise.resolve(posthog?.shutdown()).then(() => undefined),
+    shutdownPostHogLogs: () => Promise.resolve(posthogLogs?.shutdown()).then(() => undefined),
+  };
 }
 
 function start() {
@@ -141,13 +163,33 @@ function start() {
     throw new Error(`PORT must be a TCP port number, got "${process.env.PORT}"`);
   const host = process.env.HOST || "127.0.0.1";
   const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
-  const { server, aiConfigured } = createProductionServer({ distDir, env: process.env });
-  server.listen(port, host, () =>
+  const { server, aiConfigured, posthogLogs, shutdownAiObservability, shutdownPostHogLogs } =
+    createProductionServer({
+      distDir,
+      env: process.env,
+    });
+  server.listen(port, host, () => {
     console.log(
       `[server] DoRoboty.ai listening on http://${host}:${port} (AI proposals: ${aiConfigured ? "configured" : "off"})`,
-    ),
-  );
-  const stop = () => server.close(() => process.exit(0));
+    );
+    posthogLogs?.info("server_started", { runtime: "standalone" });
+  });
+  const stop = () =>
+    server.close(() => {
+      let exited = false;
+      const exit = () => {
+        if (exited) return;
+        exited = true;
+        process.exit(0);
+      };
+      const timeout = setTimeout(exit, 2_000);
+      void Promise.all([shutdownAiObservability(), shutdownPostHogLogs()])
+        .catch(() => {})
+        .finally(() => {
+          clearTimeout(timeout);
+          exit();
+        });
+    });
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
 }

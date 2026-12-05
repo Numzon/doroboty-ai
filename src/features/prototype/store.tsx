@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { initialState, transition, type Action, type State } from "./model";
+import { usePostHog } from "@posthog/react";
+import { currentPerson, initialState, transition, type Action, type State } from "./model";
 import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 function browserStorage(): StoragePort | null {
   try {
@@ -18,6 +19,29 @@ function useStore() {
   // Another tab wrote the save: stop saving here until the person picks which data to keep.
   const [conflict, setConflict] = useState(false);
   const latest = useRef(state);
+  const posthog = usePostHog();
+  const identifiedPersonId = useRef<string | null>(null);
+  const activePerson = currentPerson(state);
+
+  useEffect(() => {
+    if (!activePerson) {
+      if (identifiedPersonId.current !== null) {
+        posthog?.reset();
+        identifiedPersonId.current = null;
+      }
+      return;
+    }
+
+    if (identifiedPersonId.current === activePerson.id) return;
+
+    // Reset before identifying a different prototype person so their sessions stay separate.
+    if (identifiedPersonId.current !== null) posthog?.reset();
+
+    // `person.id` is the persisted prototype primary key; name is a person property, not an event property.
+    posthog?.identify(activePerson.id, { name: activePerson.name, role: activePerson.role });
+    identifiedPersonId.current = activePerson.id;
+  }, [activePerson, posthog]);
+
   function commit(next: State, replace = false) {
     latest.current = next;
     setState(next);

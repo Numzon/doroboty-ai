@@ -6,10 +6,12 @@ import { usePrototype } from "@/features/prototype/store";
 import type { JobWithCompany } from "./types";
 import { categoryLabels, contractLabels, remoteLabels } from "./presentation";
 import { SalaryFact } from "./salary-fact";
+import { usePostHog } from "@posthog/react";
 
 /** One white card per offer. The title is the single link; the arrow disc is decorative. */
 export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }) {
   const { run } = usePrototype();
+  const posthog = usePostHog();
   return (
     <article className="ge-job-card">
       <div className="ge-job-info">
@@ -41,7 +43,10 @@ export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }
             size="icon-sm"
             aria-label={`Zapisz ofertę: ${job.title}`}
             aria-pressed={saved}
-            onClick={() => run({ type: "toggle_saved", jobId: job.id })}
+            onClick={() => {
+              run({ type: "toggle_saved", jobId: job.id });
+              if (!saved) posthog?.capture("job_saved", { job_category: job.category });
+            }}
           >
             <Bookmark aria-hidden="true" />
           </Button>
